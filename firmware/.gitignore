@@ -4,6 +4,7 @@ build-*/
 .pio/
 .cache/
 compile_commands.json
+.direnv/
 
 # Firmware images and debug artifacts
 *.elf

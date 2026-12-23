@@ -303,10 +303,10 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 
 ### 1.10 UI
 
-- **Tap** steps 3V3 → 5V → 9V → 12V, **skipping rails the source cannot supply**. **The first tap turns the output off**, and the choice blinks. After 1s with no tap it is applied and goes solid. Stepping from 3V3 to 12V therefore never puts 5V or 9V on the load.
-- **A new module gives no output** until someone picks a voltage.
+- **Tap** steps 3V3 → 5V → 9V → 12V, **skipping rails the source cannot supply**. **The first tap only turns the output off** and blinks the current choice; the next tap starts stepping, so one accidental bump brings the same voltage back. After 1s with no tap it is applied and goes solid. Stepping from 3V3 to 12V therefore never puts 5V or 9V on the load.
+- **A new module gives no output** until someone picks a voltage. The four ambers chase until then, and the first tap offers 5V.
 - **Something else is already powering VOUT:** before turning on, firmware checks `VOUT_SENSE`. If a voltage is there, the output stays off and red double-blinks.
-- **Long press (2s)** toggles the lock. Also the **fault-clear gesture** — taps are disabled while locked, so a tap-based clear would be unreachable. Clearing does not unlock.
+- **Long press (2s)** toggles the lock. Also the **fault-clear gesture** — taps are disabled while locked, so a tap-based clear would be unreachable. Clearing does not unlock. Locking, or tapping while locked, gives three quick winks; unlocking gives one long one.
 - **Four amber LEDs** silkscreened `3V3 5V 9V 12V`, one lit at a time. **One red fault LED**, set apart so it never reads as a fifth rail.
 
 | Indication | Meaning |
@@ -315,7 +315,7 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 | red + amber | the rail went away after selection, or a saved selection is unavailable |
 | amber blinking | choice not applied yet, output off |
 | red alone | protection trip |
-| red double-blink | another supply is on VOUT |
+| red double-blink | another supply is on VOUT. The module comes back by itself once VOUT has been under 1V for 1s |
 
 - **Saved-but-unavailable selection:** hold output disabled, blink the saved rail's amber, light red. **Never silently substitute.** The selection stays saved and comes up on a capable source without reconfiguration.
 - Charlieplexing is invisible to the user: only one amber is ever lit, and red + amber is time-multiplexed at ~1kHz. Mixed forward voltages are safe because the minimum series pair (1.8V + 1.8V = 3.6V) exceeds the 3.3V rail — **this would not hold at 5V**.
@@ -355,8 +355,9 @@ RAW BRANCH (5 / 9 / 12V)
   → write PDO_SELECT, then GO_COMMAND = 00001
   → poll PD_STATUS1[5:3]; treat PD_RESPONSE as advisory
   → CONFIRM PD_STATUS0 reports the rail requested   (mandatory on 002DD)
-  → verify VBUS_SENSE within ±5% of expected
-  → enable raw switch
+  → verify VBUS_SENSE in the idle band below
+  → if VBUS has been higher than this rail, run the buck for 800ms to drain VBUS_SW
+  → enable raw switch; abort if VOUT goes above the band
   → confirm VOUT_SENSE in band AND PG_RAW asserted
 
 3V3 BRANCH
@@ -371,7 +372,7 @@ RAW BRANCH (5 / 9 / 12V)
 LEGACY BRANCH (no contract ~2s after attach)
   → read PD_STATUS1: 5V_VOLTAGE must be 1
   → 5V_CURRENT gives the classification
-  → permit ONLY the 5V rail
+  → permit ONLY the 5V rail, whatever the classification
   → qualify 3V3 against the classification
   → enable raw switch, confirm VOUT_SENSE and PG_RAW
 ```
@@ -387,9 +388,13 @@ LEGACY BRANCH (no contract ~2s after attach)
 | Discharge timeout | 200ms |
 | Rebound check | 10ms |
 | Contract settle poll | up to 500ms |
-| ADC acceptance band | ±5%, except the 3V3 output: 3.0–3.6V |
+| VBUS before enabling | 4.60–5.65V / 8.33–9.70V / 11.10–12.95V (±5%, 5.5V for legacy ports, plus 2.5% reading error) |
+| VBUS while running | down to 3.90V / 7.60V / 10.40V, which also allows 0.75V of cable drop |
+| 3V3 output | 3.0–3.6V |
 | PG timeout after enable | 75ms |
 | Output hold-off after power-on reset | 1s |
+
+**Trapped input charge.** The input eFuse blocks reverse current, so after stepping down from 12V the 22µF behind it stays at 12V with almost nothing to drain it. Turning on the raw switch would send that into a 5V load. Firmware runs the buck (output switch off) to use it up first, and aborts if VOUT still rises above the band. ⚠ 800ms is calculated from about 2.5mW of buck consumption; measure it. A bleed resistor on `VBUS_SW` would remove the dependence on firmware.
 
 **Continuous monitoring:** poll `VBUS_SENSE` and `PD_STATUS0` while running. An unrequested contract change is a fault (HUSB238 OTP can drop the rail to 5V unprompted).
 
@@ -402,9 +407,9 @@ LEGACY BRANCH (no contract ~2s after attach)
 | **2A** | **2.5A** | **2.25 – 2.75A** | **≥2.8A** |
 
 - **2.8A is a CONTINUOUS requirement** for castellations, copper, connector and both series switches at maximum R_ON (about 45mΩ each): 0.36W at 2A, 0.70W at 2.8A.
-- `IMON` is a measurement, for firmware and for debugging. It is not the protection.
+- `IMON` is a measurement, for debugging. It is not the protection, and the current firmware does not read it.
 - **Contract current qualifies or refuses; it never raises the limit.**
-- **Source-limited faults:** `VBUS_SENSE` below band for >100ms while enabled → fault. ⚠ gate 6b for thresholds.
+- **Source-limited faults:** `VBUS_SENSE` outside the running band (§2.1) for >100ms while enabled → fault.
 
 ### 2.3 Source qualification
 
@@ -472,7 +477,7 @@ Two **page-aligned** 64-byte pages, four 16-byte records each, copy-forward.
 - **Copy-forward:** page A full → write and commit into page B → *then* erase A. A valid record exists at every instant.
 - Any invalid or torn read → **5V, unlocked, output disabled**.
 - Save on lock and on selection settling ~1–2s. Never per tap. Flash endurance 10k min / 80k typ.
-- ⚠ gate 19: exact WCH erase/program calls, linker reservation, interrupts disabled with IWDG kicked immediately prior, minimum programming VDD (2.8V), read-back verification. A 16-bit program is *short*, not atomic against power loss.
+- Pages at 0x08003F80 and 0x08003FC0, kept out of the image by `firmware/ch32v003.ld`. 64-byte fast erase, 16-bit standard programming, interrupts off, IWDG kicked first, read back after. Refused when VDD reads below 2.9V. A 16-bit program is *short*, not atomic against power loss.
 
 ---
 
@@ -534,7 +539,7 @@ Two **page-aligned** 64-byte pages, four 16-byte records each, copy-forward.
 | amber 9V / 12V | what the charger is actually giving |
 | amber "5V only" | weak charger: RAW is unavailable and 5V may sag |
 
-RAW needs two buttons for a voltage change, so one bump cannot put 12V on a 9V part. If the charger has no 12V, firmware skips it. RAW refuses to start while `RAW_SENSE` shows another supply on the header, or after a fault until the button is pressed again.
+RAW needs two buttons for a voltage change, so one bump cannot put 12V on a 9V part. If the charger has no 12V, firmware skips it. RAW refuses to start while `RAW_SENSE` shows another supply on the header, or after a fault until the button is pressed again. "Another supply" means above 2.5V, because the board's own green light stops draining a charged capacitor near 2V. After a fault the MCU holds the shared fault line low, so the red light stays on once RAW is off.
 
 **Why not a slide switch for the voltage:** HUSB238 reads VSET live with a 2ms debounce. Moving a slide switch would change RAW while a circuit is attached, and between positions it would ask for whatever the resistors add up to.
 
@@ -588,7 +593,7 @@ These are design targets from datasheet ratings. None has been tested.
 | CC protector | LCSC had only 191 TPD2S300; a 1,000-board run needs another source |
 | Board fit | paper-print check of the rail spacing, overhang, back-to-front trial with real people |
 | Thermal | both bucks at 1A from 12V; eFuse in a sustained short |
-| Firmware | RAW and voltage choice only |
+| Firmware | written, `firmware/`; not yet run on a board |
 
 | Parts, LCSC list price near 1,000 (Nov–Dec 2026) | |
 |---|---|
@@ -679,11 +684,11 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | 21 | Legacy 5V branch | ✅ thresholds at the −5% corner |
 | 4d | 3V3 cold-boot renegotiation | ✅ may request a better PDO |
 | 10b | Fault / lock UX | ✅ unavailable-selection boot, long-press clear |
-| **6b** | **Source-limited fault thresholds** | 🟡 rule stated; values to write |
+| **6b** | **Source-limited fault thresholds** | ✅ values in §2.1, in firmware; confirm with real cables |
 | **25** | **Switch turn-off wait** | 🟡 1ms against a typical-only 4.5µs; measure |
 | **26** | **Buck η_min** | 🟡 0.9 assumed; measure at each input voltage |
 | **27** | **LED brightness at 8mA** | 🟡 check on the prototype |
-| **19** | **Flash implementation contract** | 🟡 architecture settled; WCH API, linker, interrupts, min-VDD outstanding |
+| **19** | **Flash implementation contract** | 🟡 implemented and emulated; confirm on a real chip |
 
 ### D. Prototype qualification (never blocks capture)
 ESD residual at every protected pin · 20V applied to VOUT with the module on, off and unplugged · 12V on the SWIO pad · ILM reading through the 10k filter · start-up into 400µF plus a 2A load · buck thermal on final copper at 5/9/12V in · hot-plug transient · discharge into 400µF and into a live host · MCU current at 24MHz · acceptance-table measurements (ripple, ramp, overshoot, load step). · 3V3 load step and loop response with 0, 100 and 400µF hosts · eFuse OUT undershoot during a hard short (simulation goes past −2V with a 10cm lead) · board temperature in free air and soldered, against the §1.1 estimate
