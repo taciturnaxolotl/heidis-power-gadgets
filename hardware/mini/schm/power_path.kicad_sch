@@ -13106,194 +13106,6 @@
 			)
 		)
 	)
-	(label "VBUS_SW"
-		(at 137.16 176.53 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fb6d6411-8c02-5bce-ad35-3f3567eeb55a")
-	)
-	(symbol
-		(lib_id "Device:R_Small")
-		(at 137.16 181.61 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "acfad2ca-2c3e-54fa-b2be-51c1361acbe4")
-		(property "Reference" "R41"
-			(at 139.06 180.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "10kΩ"
-			(at 139.06 182.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
-			(at 137.16 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 137.16 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor, small symbol"
-			(at 137.16 181.61 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "3f15f84a-2f46-51dc-acf1-9f83b2076d30")
-		)
-		(pin "2"
-			(uuid "9b5e7d2d-865f-5c83-8f51-65b39601792a")
-		)
-		(instances
-			(project "mini"
-				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
-					(reference "R41")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(wire
-		(pts
-			(xy 137.16 176.53) (xy 137.16 179.07)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2a99b26b-9e32-5b25-ac26-761b0f94a6b3")
-	)
-	(wire
-		(pts
-			(xy 137.16 184.15) (xy 137.16 190.5)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7e67fdbc-e73f-58bd-b507-adcd4b233198")
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 137.16 190.5 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "747b96e7-b271-5023-85ca-27e44b2c6f01")
-		(property "Reference" "#PWR347"
-			(at 137.16 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 137.16 194.2 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 137.16 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 137.16 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 137.16 190.5 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "4c5ce4cf-b8fb-51b8-a40f-e1af18faad05")
-		)
-		(instances
-			(project "mini"
-				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
-					(reference "#PWR347")
-					(unit 1)
-				)
-			)
-		)
-	)
 	(label "3V3_BUCK"
 		(at 236.22 172.72 0)
 		(effects
@@ -13302,7 +13114,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6772faa9-bf3b-5b3b-8a7b-3a86f2a8f773")
+		(uuid "3688c801-a99d-5f4d-8fcf-5de320bae105")
 	)
 	(wire
 		(pts
@@ -13312,7 +13124,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "423d5add-3e4f-57a4-bffa-593f807df23a")
+		(uuid "0ea14222-48bb-5ab5-9cb2-5381168229ed")
 	)
 	(symbol
 		(lib_id "Device:R_Small")
@@ -13324,7 +13136,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "ebc8aab7-233a-526f-a4e7-85a7cb581886")
+		(uuid "1b1ddc61-520a-514a-9b0d-ab5fa5a8df12")
 		(property "Reference" "R28"
 			(at 238.12 180.71 0)
 			(show_name no)
@@ -13381,10 +13193,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "2e473ab6-1a35-5a9c-a9b9-6ac46bd23d13")
+			(uuid "339a4635-e774-532b-aebf-9d6aa2d0f61a")
 		)
 		(pin "2"
-			(uuid "1459775c-3f41-552c-afa6-6922315d8100")
+			(uuid "dce49c0c-5753-5288-bd71-78c593b35619")
 		)
 		(instances
 			(project "mini"
@@ -13403,7 +13215,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "77c7bed5-61c5-5dd9-84ab-6c8ffcd1b6e1")
+		(uuid "523f8918-a52f-5ebe-9c74-d304df947095")
 	)
 	(wire
 		(pts
@@ -13413,7 +13225,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "19889d1b-37af-54ae-aed9-e05de9bfb776")
+		(uuid "01a53dc4-bd20-51ad-9359-c632d9f3bef5")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -13425,8 +13237,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bf3b6a01-5342-5029-be63-b0e8e7d14682")
-		(property "Reference" "#PWR348"
+		(uuid "97f9f38e-ae70-5293-bfb9-119b057d939f")
+		(property "Reference" "#PWR347"
 			(at 236.22 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -13481,12 +13293,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d16c0083-b9a4-58ce-9645-65aa0f595010")
+			(uuid "a9539e59-1442-5a8c-a033-b88ef778fde6")
 		)
 		(instances
 			(project "mini"
 				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
-					(reference "#PWR348")
+					(reference "#PWR347")
 					(unit 1)
 				)
 			)
@@ -13502,7 +13314,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp yes)
-		(uuid "47e10388-f402-5f83-9fe8-8a215983ae41")
+		(uuid "83053e38-ae1a-5c1f-8b17-9f972bc84658")
 		(property "Reference" "D13"
 			(at 253.36 180.71 90)
 			(show_name no)
@@ -13559,10 +13371,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "c797a17c-df16-5f76-a6ec-c10e096c8dc0")
+			(uuid "50bcef05-bafb-5d5d-ba1b-28ec9bacca42")
 		)
 		(pin "2"
-			(uuid "a74eb38f-d46a-55f7-88b7-65977d7e91df")
+			(uuid "93d9a50f-87ac-5441-860e-df28e70bab40")
 		)
 		(instances
 			(project "mini"
@@ -13581,7 +13393,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9a0e82e6-2b94-5cb4-938d-585c444cb66c")
+		(uuid "d2024d2a-dcbe-5fee-ab8b-bc0458fc3866")
 	)
 	(wire
 		(pts
@@ -13591,7 +13403,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "52583b90-5c9f-5ee8-afff-7e3de89278ff")
+		(uuid "c16f2955-50cb-5a87-b960-385ff8fa7960")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -13603,8 +13415,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "9211aa28-f783-5c4b-bac1-8b6ee10f0991")
-		(property "Reference" "#PWR349"
+		(uuid "79f4c7fc-fd2b-58d7-97cf-659b1832d7c1")
+		(property "Reference" "#PWR348"
 			(at 251.46 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -13659,7 +13471,195 @@
 			)
 		)
 		(pin "1"
-			(uuid "26e9e1d8-839f-5475-967f-2d8a308a88c3")
+			(uuid "5d398c92-0308-5e38-9b77-7798209ea9f7")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
+					(reference "#PWR348")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "VBUS_SW"
+		(at 137.16 176.53 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a196a7b8-1c1d-545e-baad-7c0e67c67656")
+	)
+	(symbol
+		(lib_id "Device:R_Small")
+		(at 137.16 181.61 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "974d3222-21f1-5b2a-bc3a-0685debcc81c")
+		(property "Reference" "R41"
+			(at 139.06 180.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10kΩ"
+			(at 139.06 182.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
+			(at 137.16 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 137.16 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b75672ee-2d3b-5fca-a66a-3b0fa2d2afb3")
+		)
+		(pin "2"
+			(uuid "f4b1a6cf-66b3-5a34-b273-a27f72aec351")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
+					(reference "R41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 137.16 176.53) (xy 137.16 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc596568-4a99-5e5e-8b91-ae30d2f17ae4")
+	)
+	(wire
+		(pts
+			(xy 137.16 184.15) (xy 137.16 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "32133f6f-9854-5be0-a40a-1fbfde5366fe")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 137.16 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "748d6637-de7b-54b1-853e-ab75f5d8b902")
+		(property "Reference" "#PWR349"
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 137.16 194.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bcdfb449-a9b2-51d8-9d9d-31d539e8c229")
 		)
 		(instances
 			(project "mini"
