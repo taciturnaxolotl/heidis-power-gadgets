@@ -115,6 +115,7 @@ USB-C ─┬─ ESD (§1.6) ─┬─ HUSB238 VIN
 | ITIMER | 10nF → about 8ms of overload before FLT |
 | EN/UVLO | **3V3 via 10k**. On when housekeeping is up. A VBUS divider cannot meet the 5V recommended maximum at 20V and still turn on below 4V |
 | dVdt | **3.3nF, 50V** |
+| Bleed on `VBUS_SW` | **10k** (R41). Empties the 34µF behind the switch after a step down from 12V: below 5.65V in about 0.3s. Costs 1.2mA at 12V |
 
 **OVLO recovery:** the falling threshold is about 12.3V, so a 12V source running at up to 12.6V may not clear a trip by itself. Firmware requests 5V to clear it, then renegotiates.
 
@@ -323,7 +324,7 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 ### 1.11 Layout
 
 - **20.3 × 34.3mm, four-layer, TOP SIDE ONLY.** The original 15 × 26mm target has 390mm² and the parts need about 590mm² with their courtyards, so they cannot fit on one side of it. A castellated module reflows flat onto the host; bottom-side parts would collide. The bottom layer is uninterrupted ground and thermal copper.
-- 0201 passives; 102 parts. Layers: top parts and signals, ground, signals and power, ground.
+- 0201 passives; 103 parts. Layers: top parts and signals, ground, signals and power, ground.
 - JLCPCB standard rules: 0.1mm clearance, 0.13mm tracks, 0.3mm via holes in 0.5mm pads.
 - Calculated copper loss at 2.8A is about 0.12W from the connector to VOUT, assuming 1oz outer and 0.5oz inner copper.
 - **Castellations: six per long edge at 2.54mm pitch, 1.0mm holes.** Power edge: 3 × VOUT, 3 × GND. Programming edge: SWIO, then 5 × GND.
@@ -394,7 +395,7 @@ LEGACY BRANCH (no contract ~2s after attach)
 | PG timeout after enable | 75ms |
 | Output hold-off after power-on reset | 1s |
 
-**Trapped input charge.** The input eFuse blocks reverse current, so after stepping down from 12V the 22µF behind it stays at 12V with almost nothing to drain it. Turning on the raw switch would send that into a 5V load. Firmware runs the buck (output switch off) to use it up first, and aborts if VOUT still rises above the band. ⚠ 800ms is calculated from about 2.5mW of buck consumption; measure it. A bleed resistor on `VBUS_SW` would remove the dependence on firmware.
+**Trapped input charge.** The input eFuse blocks reverse current, so after stepping down from 12V the capacitors behind it would stay at 12V, and turning on the raw switch would send that into a 5V load. R41 (10k) drains them in about 0.3s with no firmware involved. Firmware also runs the buck for 800ms (output switch off) before enabling, and aborts if VOUT still rises above the band. ⚠ Confirm on the bench with a 12V to 5V step.
 
 **Continuous monitoring:** poll `VBUS_SENSE` and `PD_STATUS0` while running. An unrequested contract change is a fault (HUSB238 OTP can drop the rail to 5V unprompted).
 

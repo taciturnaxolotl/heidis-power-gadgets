@@ -7,7 +7,7 @@
 	(title_block
 		(title "Heidi's Power Gadget: Mini")
 		(date "2026-12-23")
-		(rev "0.6")
+		(rev "0.9")
 		(company "Kieran Klukas")
 	)
 	(lib_symbols
@@ -12211,9 +12211,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "e162bf44-7bb6-55b2-8947-0e65c0464b49")
+		(uuid "adb88ed5-fbd2-5a7a-b1b4-94e6262f13e1")
 	)
-	(text "Current limits, monitor & disabled-buck bleed"
+	(text "Current limits, monitor & bleeds"
 		(exclude_from_sim no)
 		(at 267.74 199.26 0)
 		(effects
@@ -12222,7 +12222,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "ed1d8f3d-b686-5e93-ad62-1559e4aebadb")
+		(uuid "7df98d6e-14d5-5a3a-8beb-4270b05cf8e6")
 	)
 	(label "IMON_RAW"
 		(at 151.13 172.72 180)
@@ -13106,6 +13106,194 @@
 			)
 		)
 	)
+	(label "VBUS_SW"
+		(at 137.16 176.53 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "fb6d6411-8c02-5bce-ad35-3f3567eeb55a")
+	)
+	(symbol
+		(lib_id "Device:R_Small")
+		(at 137.16 181.61 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "acfad2ca-2c3e-54fa-b2be-51c1361acbe4")
+		(property "Reference" "R41"
+			(at 139.06 180.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10kΩ"
+			(at 139.06 182.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0201_0603Metric"
+			(at 137.16 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 137.16 181.61 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3f15f84a-2f46-51dc-acf1-9f83b2076d30")
+		)
+		(pin "2"
+			(uuid "9b5e7d2d-865f-5c83-8f51-65b39601792a")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
+					(reference "R41")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 137.16 176.53) (xy 137.16 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2a99b26b-9e32-5b25-ac26-761b0f94a6b3")
+	)
+	(wire
+		(pts
+			(xy 137.16 184.15) (xy 137.16 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7e67fdbc-e73f-58bd-b507-adcd4b233198")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 137.16 190.5 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "747b96e7-b271-5023-85ca-27e44b2c6f01")
+		(property "Reference" "#PWR347"
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 137.16 194.2 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 137.16 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4c5ce4cf-b8fb-51b8-a40f-e1af18faad05")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
+					(reference "#PWR347")
+					(unit 1)
+				)
+			)
+		)
+	)
 	(label "3V3_BUCK"
 		(at 236.22 172.72 0)
 		(effects
@@ -13114,7 +13302,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "3688c801-a99d-5f4d-8fcf-5de320bae105")
+		(uuid "6772faa9-bf3b-5b3b-8a7b-3a86f2a8f773")
 	)
 	(wire
 		(pts
@@ -13124,7 +13312,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0ea14222-48bb-5ab5-9cb2-5381168229ed")
+		(uuid "423d5add-3e4f-57a4-bffa-593f807df23a")
 	)
 	(symbol
 		(lib_id "Device:R_Small")
@@ -13136,7 +13324,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "1b1ddc61-520a-514a-9b0d-ab5fa5a8df12")
+		(uuid "ebc8aab7-233a-526f-a4e7-85a7cb581886")
 		(property "Reference" "R28"
 			(at 238.12 180.71 0)
 			(show_name no)
@@ -13193,10 +13381,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "339a4635-e774-532b-aebf-9d6aa2d0f61a")
+			(uuid "2e473ab6-1a35-5a9c-a9b9-6ac46bd23d13")
 		)
 		(pin "2"
-			(uuid "dce49c0c-5753-5288-bd71-78c593b35619")
+			(uuid "1459775c-3f41-552c-afa6-6922315d8100")
 		)
 		(instances
 			(project "mini"
@@ -13215,7 +13403,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "523f8918-a52f-5ebe-9c74-d304df947095")
+		(uuid "77c7bed5-61c5-5dd9-84ab-6c8ffcd1b6e1")
 	)
 	(wire
 		(pts
@@ -13225,7 +13413,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "01a53dc4-bd20-51ad-9359-c632d9f3bef5")
+		(uuid "19889d1b-37af-54ae-aed9-e05de9bfb776")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -13237,8 +13425,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "97f9f38e-ae70-5293-bfb9-119b057d939f")
-		(property "Reference" "#PWR347"
+		(uuid "bf3b6a01-5342-5029-be63-b0e8e7d14682")
+		(property "Reference" "#PWR348"
 			(at 236.22 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -13293,12 +13481,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a9539e59-1442-5a8c-a033-b88ef778fde6")
+			(uuid "d16c0083-b9a4-58ce-9645-65aa0f595010")
 		)
 		(instances
 			(project "mini"
 				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
-					(reference "#PWR347")
+					(reference "#PWR348")
 					(unit 1)
 				)
 			)
@@ -13314,7 +13502,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp yes)
-		(uuid "83053e38-ae1a-5c1f-8b17-9f972bc84658")
+		(uuid "47e10388-f402-5f83-9fe8-8a215983ae41")
 		(property "Reference" "D13"
 			(at 253.36 180.71 90)
 			(show_name no)
@@ -13371,10 +13559,10 @@
 			)
 		)
 		(pin "1"
-			(uuid "50bcef05-bafb-5d5d-ba1b-28ec9bacca42")
+			(uuid "c797a17c-df16-5f76-a6ec-c10e096c8dc0")
 		)
 		(pin "2"
-			(uuid "93d9a50f-87ac-5441-860e-df28e70bab40")
+			(uuid "a74eb38f-d46a-55f7-88b7-65977d7e91df")
 		)
 		(instances
 			(project "mini"
@@ -13393,7 +13581,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d2024d2a-dcbe-5fee-ab8b-bc0458fc3866")
+		(uuid "9a0e82e6-2b94-5cb4-938d-585c444cb66c")
 	)
 	(wire
 		(pts
@@ -13403,7 +13591,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c16f2955-50cb-5a87-b960-385ff8fa7960")
+		(uuid "52583b90-5c9f-5ee8-afff-7e3de89278ff")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -13415,8 +13603,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "79f4c7fc-fd2b-58d7-97cf-659b1832d7c1")
-		(property "Reference" "#PWR348"
+		(uuid "9211aa28-f783-5c4b-bac1-8b6ee10f0991")
+		(property "Reference" "#PWR349"
 			(at 251.46 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -13471,12 +13659,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "5d398c92-0308-5e38-9b77-7798209ea9f7")
+			(uuid "26e9e1d8-839f-5475-967f-2d8a308a88c3")
 		)
 		(instances
 			(project "mini"
 				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e/0e853cf5-cefe-5b16-91f0-b16802abc05b"
-					(reference "#PWR348")
+					(reference "#PWR349")
 					(unit 1)
 				)
 			)
@@ -13486,235 +13674,235 @@
 		(at 25.4 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "99ec1cc7-3dd9-59c8-bf16-9165a2091477")
+		(uuid "9bcaaafd-b30e-5dd3-afd6-6e173b303611")
 	)
 	(junction
 		(at 25.4 36.83)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "608049d0-2d5d-5620-afd3-a3dd440a1535")
+		(uuid "29cfda51-9395-531a-b1db-40c3ddb15422")
 	)
 	(junction
 		(at 82.55 34.29)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "37e532f2-7eb4-5f63-955f-dbe9b83ce51c")
+		(uuid "1a13e19b-3850-5522-979e-091795e3f347")
 	)
 	(junction
 		(at 105.41 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "bcc86ddf-4e6a-592b-a36a-9b981ce14b26")
+		(uuid "0f989547-fd0c-5952-bda2-c66a7422da72")
 	)
 	(junction
 		(at 146.05 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "69487f3f-2c0d-501f-a019-4673481b9bd6")
+		(uuid "2b526169-6c35-50ef-a292-6c2bcdca98d7")
 	)
 	(junction
 		(at 156.21 36.83)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "21071409-0ecc-5a32-bba1-e4b999c831c8")
+		(uuid "2702e410-c430-576e-9f51-0036398a8fe4")
 	)
 	(junction
 		(at 156.21 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "16384f33-d358-575d-80e2-016e4267ba32")
+		(uuid "e3501f2c-5fc7-5447-833d-5f969284f9c4")
 	)
 	(junction
 		(at 205.74 34.29)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "3c1b8111-7a6b-5390-8551-84e297fc630b")
+		(uuid "258f2a8f-128d-574f-bc60-10c017fd6445")
 	)
 	(junction
 		(at 231.14 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c79d0bba-e4c9-5190-8367-0b67a4d01126")
+		(uuid "f79eb2d0-c870-5b5c-a547-369a3e9bf874")
 	)
 	(junction
 		(at 246.38 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "fa122c04-6016-5908-9c6f-134a45da0246")
+		(uuid "1e027e42-a007-5a13-afe8-20a0d92e8b8b")
 	)
 	(junction
 		(at 29.21 78.74)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e5c1ba57-090c-52bf-8b79-dca0bece3f2e")
+		(uuid "37512870-a6d3-5440-9eec-11a4e25121a9")
 	)
 	(junction
 		(at 34.29 78.74)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "f3be14d3-48ba-5837-8422-0e27e456774c")
+		(uuid "05d05c72-2bbc-53ae-8f26-36ccfb3aa73e")
 	)
 	(junction
 		(at 44.45 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "903297cd-839d-57fa-8fa0-1ff5d13e1f9f")
+		(uuid "c6bb0bf2-2579-57af-bae3-4caaf3ca7b78")
 	)
 	(junction
 		(at 80.01 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "99162cf2-6ec3-5df7-9bc0-1c745e535132")
+		(uuid "7fb460d7-a00e-5ab6-9002-436ed34f0c8f")
 	)
 	(junction
 		(at 90.17 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "2764d610-2c78-5935-9d56-442fc9e83123")
+		(uuid "49ed33aa-d529-52f5-8844-b0d79844ef33")
 	)
 	(junction
 		(at 90.17 88.9)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "4be420d0-c0e5-5a6b-9563-3153b40a65a6")
+		(uuid "ade60be9-d439-55c8-a2ba-591cb3889480")
 	)
 	(junction
 		(at 101.6 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "5db6b3b0-fffb-5de2-a73e-ae4bdf0a5f88")
+		(uuid "390c9494-fdbd-57d7-be14-f21a3c1304e9")
 	)
 	(junction
 		(at 111.76 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c639053c-c123-5c87-a1d0-5a88764e5047")
+		(uuid "d96d062d-fd38-542e-b4e4-b572304b2efd")
 	)
 	(junction
 		(at 146.05 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "71ea78e4-67d2-561c-a7b2-a94e46e79996")
+		(uuid "be08b781-229e-5631-b168-2453d916bfe2")
 	)
 	(junction
 		(at 156.21 83.82)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8e027be4-eae4-515b-80b4-df073607cb2f")
+		(uuid "21cbbbd7-6395-5d51-b9d8-f2e24da46da6")
 	)
 	(junction
 		(at 156.21 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "314743f2-e6e4-55fd-97f8-9f7fc47d84b5")
+		(uuid "9b5c1c19-e53c-53a4-b460-5018d0cacda2")
 	)
 	(junction
 		(at 231.14 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "6b3b4f81-1e2f-5ddd-9c1a-7a42f64387d2")
+		(uuid "e3556ee2-66d4-5150-bd0a-88ccd6bc7075")
 	)
 	(junction
 		(at 246.38 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "60956dfe-56cf-5b3a-b951-6ee5a6d52d7f")
+		(uuid "41840075-08bd-5319-b5cb-2e5d9cadbe7f")
 	)
 	(junction
 		(at 48.26 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d467def8-829c-5567-adda-6d2be54980a1")
+		(uuid "56e2b493-d39e-565c-b41d-e5f60a6a2f3e")
 	)
 	(junction
 		(at 72.39 124.46)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "297cad06-ede0-5ffa-9a1b-91c121d10520")
+		(uuid "9d2bfc9c-b18c-574d-bf6d-d066702883f6")
 	)
 	(junction
 		(at 168.91 132.08)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "2571dca1-4115-51ac-802b-31c642d0eaf2")
+		(uuid "23f4390d-fcab-512f-9407-bda4d0be976d")
 	)
 	(junction
 		(at 195.58 132.08)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "3fe75b4b-bc5c-55b0-9749-6b2cea9574a6")
+		(uuid "4ce1118f-ef23-5c55-abab-400120a3e79e")
 	)
 	(junction
 		(at 246.38 133.35)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "13f0e8c9-653b-50f0-a13b-78482dc534ec")
+		(uuid "50735ba6-d6d7-5b0a-b60a-fdc4c967b321")
 	)
 	(junction
 		(at 33.02 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "94e66221-a33b-55da-8b00-ab576f129de0")
+		(uuid "1ab7a469-84f6-5243-9076-ba50add38d59")
 	)
 	(junction
 		(at 45.72 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "39f5aae7-f0c6-5a6f-8936-b6d215d72b8b")
+		(uuid "0f217822-e1f6-53e3-b37b-01a5ed974944")
 	)
 	(junction
 		(at 86.36 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e4913409-0457-56c4-a70e-6b6089109b5a")
+		(uuid "b5218b8b-cefc-5fa0-bdb7-b9078d636810")
 	)
 	(junction
 		(at 99.06 177.8)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "6d6a46ec-41a8-552f-9ff2-a7e11c360f56")
+		(uuid "34a94fe6-5b37-55c9-8ad4-a294909c53cf")
 	)
 	(junction
 		(at 153.67 172.72)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8fbdadf7-4bf9-53e8-9fb6-24a56cef3792")
+		(uuid "49c43ed0-2d52-5800-9f77-2bf5bd7a4b6d")
 	)
 	(junction
 		(at 173.99 172.72)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8f87fae1-8e91-5dc3-81f2-8ad317fd8955")
+		(uuid "b4b009c4-cd4b-56fb-a6ac-a7da53986fee")
 	)
 	(junction
 		(at 236.22 172.72)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "ecaa2df0-c7ef-5ecf-9ba0-13895fbfac0e")
+		(uuid "229fc268-36ed-5d4c-a5af-9019a5ddb22d")
 	)
 	(junction
 		(at 82.55 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "dbec5191-be35-5c5a-953a-48c9a79120ac")
+		(uuid "5af1ff19-0ddf-5d7f-ba4e-63282953ad2b")
 	)
 	(junction
 		(at 95.25 29.21)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c019e0c5-3109-5f98-a574-160a197dc560")
+		(uuid "09596a0a-201c-5283-b29d-bf2dc5e440f5")
 	)
 	(junction
 		(at 106.68 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c3ae989f-cf8c-56bd-a5f3-bbe4b523200c")
+		(uuid "e7c09d29-5b70-5f0b-8571-382f6b2c1523")
 	)
 	(junction
 		(at 96.52 81.28)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "a7174fb2-e591-51fd-8a27-61f01ef69eb9")
+		(uuid "05132113-bf22-5957-9fc2-04eaa6aa9e37")
 	)
 	(embedded_fonts no)
 )
