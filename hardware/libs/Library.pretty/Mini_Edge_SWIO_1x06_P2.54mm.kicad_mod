@@ -186,23 +186,23 @@
 	)
 	(fp_text user "SWIO"
 		(at 2.6 -6.35 90)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "ccbb9676-895c-572c-af11-ffb217767fe0")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.8 0.8)
+				(thickness 0.12)
 			)
 		)
 	)
 	(fp_text user "GND"
 		(at 2.6 1.27 90)
-		(layer "F.SilkS")
+		(layer "F.Fab")
 		(uuid "50dd76a0-c930-5f8d-a865-195ad42719d3")
 		(effects
 			(font
-				(size 1 1)
-				(thickness 0.15)
+				(size 0.8 0.8)
+				(thickness 0.12)
 			)
 		)
 	)
