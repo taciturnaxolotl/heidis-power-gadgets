@@ -23,7 +23,8 @@
         "min_microvia_drill": 0.1
       },
       "rule_severities": {
-        "footprint_symbol_field_mismatch": "ignore"
+        "footprint_symbol_field_mismatch": "ignore",
+        "lib_footprint_mismatch": "ignore"
       },
       "track_widths": [
         0.0,
