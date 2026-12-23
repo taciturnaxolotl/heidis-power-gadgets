@@ -670,8 +670,8 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | 1b | Continuous path qualification | 🟡 eFuse fitted, so 2.8A instead of 3.4A; still needs measuring on final copper |
 | **15** | **Disabled-buck leakage** | 🔴 **OPEN** — no guaranteed off-state leakage maximum; a Zener does not bound it either |
 | **13b** | **Discharge FET + clamp selection** | 🔴 **OPEN** — exact parts from pulse and SOA curves at 0.26J |
-| 28 | TPS259470A land pattern | ✅ drawn from TI 4225183, in `hardware/libs/Library.pretty` |
-| **32** | **HUSB238 exposed pad** | 🟡 KiCad's default footprint has a 1.8 × 2.5mm pad; check it against Hynetek's package drawing before ordering |
+| 28 | TPS259470A land pattern | ✅ every copper and paste pad matches TI drawing 4225183/A (RPW0010A), in `hardware/libs/Library.pretty` |
+| 32 | HUSB238 footprint | ✅ checked against Hynetek's DFN-10L drawing (datasheet p.13, 2023). Exposed pad is 1.7 × 2.4mm nominal, 1.8 × 2.5mm max, so KiCad's 1.8 × 2.5mm pad covers it. Lead pitch (0.5mm), width (0.25mm) and pin order match. Hynetek gives no land pattern of its own |
 | **29** | **SWIO guard** | 🟡 confirm programming and debugging through the FET |
 | 30 | 3V3 buck supply | ✅ TPS54302: about 32,000 at LCSC on 2026-12-22 |
 | **31** | **CC protector supply** | 🟡 LCSC had only 191 TPD2S300 in its latest listing. Fine for prototypes; a 1,000-board run needs another source |
