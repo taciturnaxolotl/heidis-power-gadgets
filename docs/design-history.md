@@ -17,6 +17,9 @@
 | 3A USB-C receptacle | **5A part** | Margin at rated current is the cheapest robustness on the board. |
 | HUSB238 `006DD` | **`004DD`** | `006DD` does not exist. `001DD`/`003xx` enable SOP′, which makes the module *emulate* an e-marker and invite >3A through an unrated cable. |
 
+| No approved CC ESD part | **TPD2S300** | The gate only compared bare diodes. A port protector blocks 24V on the connector side and clamps the chip side to 8V. |
+| BAV199 clamp from IMON to 3V3 | **Same part, both diodes in series to GND, with 1.5k** | IMON is 1.8V absolute maximum. A clamp to 3V3 lets it reach about 4V. |
+
 ## The CH32X035 fork, closed
 
 The CH224K's workarounds would all have vanished on a CH32X035 with a native PD PHY — but that demanded writing a PD policy engine, and a stack bug ships soldered into someone's project. The HUSB238 took the same deal without the firmware risk: PD stays in silicon, source capabilities are readable over I²C, and the chip is still safe with a dead MCU. The last two properties are why it beat both alternatives.
@@ -52,6 +55,10 @@ Grouped by root cause, because the pattern is more useful than the list.
 | **PGTH rated −0.3 to 28V** | **6V absolute max, 5.5V recommended.** The proposed divider would have exceeded it under external back-drive. |
 | Datasheet Rev 2.5 | The mirrored file is **Rev 2.0**. |
 
+| HUSB238 VIN fed through 1kΩ | Drops 3.1V at the chip's 3.1mA supply current, so a 5V source leaves 1.9V against a 2.9V UVLO. The datasheet shows no resistor. |
+| IMON may be clamped to 3V3 | 1.8V absolute maximum, 1.5V recommended. |
+| IMON gain error is −20.4% / +19.3% at the trip point | Those are the 0.5–1A limits. From 1A to 5.5A it is 153–207µA/A, about ±15%. |
+
 **Lesson: for anything protection-critical, the primary PDF wins over a tool query.** Every one of these was caught by reading the actual document.
 
 ### Derived results stated confidently without doing the derivation
@@ -81,4 +88,5 @@ Grouped by root cause, because the pattern is more useful than the list.
 | IEC 61000-4-5 surge is the threat | It applies to mains and long-line ports. A bus-powered module is a **61000-4-2 ESD** problem. |
 | Two-sided assembly is acceptable | A castellated module reflows flat onto the host — bottom-side parts would collide. |
 | Legacy 5V/1.5A supports 2A of 3V3 | ≈1.90A at the −5% corner. |
+| Every rail can demand a ≥2.25A contract | 20W chargers top out at 2.22A at 9V and 1.67A at 12V. Smaller contracts now turn on at a lower rating. |
 | A 2.0A contract supports a 2.0A load | Housekeeping draws in parallel; requires **≥2.25A**. |
