@@ -129,7 +129,7 @@ Trips in 1.2µs. **Sustained-fault envelope bounded at 20V** — the eFuse's rec
 | ITIMER | 10nF → about 8ms |
 | EN/UVLO | `EN_RAW` via 10k, pull-down, subject to interlock |
 | dVdt | **3.3nF, 50V** |
-| OUT | **Schottky GND→OUT** (OUT abs max −0.3V; inductive host loads drive it negative) |
+| OUT | **Schottky GND→OUT** (OUT abs max −0.3V, or −0.8V for under 1µs; inductive host loads drive it negative). Simulated dead short at 12V still reaches about −2.4V, see `docs/sim/`. ⚠ bench test |
 
 #### 3V3 output switch — eFuse #3
 | Pin | Value |
@@ -169,6 +169,8 @@ The slow corner uses the minimum dVdt current (0.81µA against 2.21µA typical).
 - The buck's own limits are 4–6A peak. **eFuse #3 limits the output first**, at about 2.5A.
 - Inductor peak at that limit is about 3.2A from 12V, inside the FXL0530-6R8's 4A saturation rating. A fault on the buck side of the eFuse can exceed it until the buck hiccups.
 - **10k bleed on the output.** The disabled 3V3 switch can leak into the floating buck output. The feedback pin now sits behind the 100k, so that leakage no longer reaches it directly. ⚠ gate 15.
+
+- **Full-load release:** dropping 2A to 0.2A in under 2µs lifts 3V3 to about 3.62V, or 3.70V with worst-case capacitors, for about 10µs (TI's model, `docs/sim/`). Hosts that switch the whole 2A need their own bulk capacitance.
 
 #### Interlock
 `EN_3V3SW` → gate of a small N-FET → drain on the `EN_RAW` node → source to GND. MCU drives `EN_RAW` through **10k series** so the FET always wins.
