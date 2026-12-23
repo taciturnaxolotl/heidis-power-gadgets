@@ -8,7 +8,7 @@ These files are for prices. Don't pay until the checks at the end are done.
 | Shop | Board files | Parts list | Placement |
 |---|---|---|---|
 | JLCPCB | `jlcpcb/<board>/<board>-gerbers.zip` | `<board>-bom-jlcpcb.csv` | `<board>-placement.csv` |
-| NextPCB | `nextpcb/<board>/<board>-gerbers.zip` | `<board>-bom-nextpcb.csv` | `<board>-placement.csv` |
+| NextPCB | `nextpcb/<board>/<board>-gerbers.zip` | `<board>-bom-nextpcb.xlsx` | `<board>-placement.xlsx` (its form refuses .csv here) |
 
 ## Board settings
 
@@ -41,6 +41,7 @@ Layer order, top to bottom: `F_Cu`, `In1_Cu` (ground), `In2_Cu`, `B_Cu`.
 - The Mini's R20 must be rated 1 W. A standard 2010 resistor is 0.75 W.
 - C12, C18 and C19 on the Mini, and C13, C14, C17 and C18 on the Midi, must be 25 V parts.
 - On the JLCPCB list, a blank part number means match it by manufacturer part number.
+- NextPCB list only: `BSS138PW,115` replaces `BSS138W-7-F` (148 to 159 working days there), and `PMEG3020EJ` replaces `PMEG3020EJ,115` ($0.09 instead of $1.87).
 - Stock to watch: CH32V003F4P6 (LCSC showed it sold out on Dec 22, 2026) and TPD2S300YFFR (191 left).
 
 ## Before you pay
