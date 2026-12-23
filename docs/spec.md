@@ -11,7 +11,7 @@
 | Tier | Status | Context | Form | Anchor silicon | Output |
 |---|---|---|---|---|---|
 | **Mini** | **Schematic drafted** — see §6 | Soldered into a project, permanent | Castellated, ~15×26mm, 4-layer, single-sided | HUSB238 + CH32V003 | 3V3 / 5V / 9V / 12V @ 2A |
-| **Midi** | **Schematic drafted** — see §4.5 | Prototyping / hackathon handout | Breadboard-straddle | HUSB238, no MCU | 3V3 + 5V + switched raw |
+| **Midi** | **Schematic drafted** — see §4.6 | Prototyping / hackathon handout | Breadboard-straddle | HUSB238 + CH32V003 | 3V3 + 5V + switched raw |
 | **Maxi** | **Architecture concept** | Personal bench instrument | Metal case | Full analog stack | Adjustable CV/CC |
 
 **Reuse:** one PD front-end *block pattern* across all three — same I²C interface, same strap-or-host population choice. HUSB238 (Mini/Midi) and HUSB238A (Maxi candidate) share a vendor and register model. A pattern, not one literal sheet, until each tier's part and population are fixed.
@@ -35,7 +35,7 @@
 
 - **Published claim:** *up to 2A capability; guaranteed current depends on source contract, input voltage, ambient and thermal validation.*
 - **Maximum power 24W** (12V × 2A).
-- **12V ceiling** enforced by (a) firmware whitelist on `PDO_SELECT`, and (b) the input LM73100's OVLO. **Not** by VSET, which I²C overrides.
+- **12V ceiling** enforced by (a) firmware whitelist on `PDO_SELECT`, and (b) the input eFuse's OVLO. **Not** by VSET, which I²C overrides.
 - **12V is an optional PD rail.** The menu offers only rails the source advertises with sufficient current, so an absent 12V PDO is never selectable.
 - **No high-voltage legacy protocol.** D+/D− provide BC1.2 and Apple-divider **5V current classification** only.
 
@@ -82,7 +82,7 @@
 **Firmware whitelist:** permit only `0001` / `0010` / `0011`. Reject everything else including reserved codes.
 
 #### Chip behaviours firmware must handle
-- **OVP** at 1.2× requested voltage, 50µs debounce. Response is switching off an external PMOS — **this design has none, so the chip's OVP has no effect on the load path.** The input LM73100 provides overvoltage disconnect.
+- **OVP** at 1.2× requested voltage, 50µs debounce. Response is switching off an external PMOS — **this design has none, so the chip's OVP has no effect on the load path.** The input eFuse provides overvoltage disconnect.
 - **OTP** autonomously requests 5V regardless of the established PDO, then restores on cooldown. A 12V load can drop to 5V with no firmware involvement.
 - **UVP** = requested − 2V, disabled by default.
 - **Legacy fallback:** no contract → wait 1.5s → Apple Divider 3, then BC1.2.
@@ -94,52 +94,56 @@
 USB-C ─┬─ ESD (§1.6) ─┬─ HUSB238 VIN
        │              ├─ TPS70933 housekeeping ── 3V3 (MCU, LEDs)
        │              └─ VBUS_SENSE divider
-       └─ 1µF ── [LM73100 #1: input, OVLO 13.5V] ── protected bus ─┬─ 22µF
-                                                                   ├─ AP63203 buck ─ [LM73100 #3] ─┐
-                                                                   └─ [LM73100 #2: raw] ───────────┴─ VOUT
+       └─ 1µF ── [eFuse #1: input, OVLO 13.5V] ── protected bus ─┬─ 22µF
+                                                                   ├─ AP63203 buck ─ [eFuse #3] ─┐
+                                                                   └─ [eFuse #2: raw] ────────────┴─ VOUT
 ```
 
 **Power-domain split is normative:** the housekeeping LDO, HUSB238 and `VBUS_SENSE` sit **upstream** of the input switch, so an OVLO trip cannot cut the supervisor's power or its ability to report. TPS70933 is 30V-rated and survives a sustained 20V fault.
 
-#### Input switch — LM73100 #1
+**All three switches are `TPS259470ARPWR`** (TI eFuse). It blocks reverse current and has the same ratings as the LM73100 it replaces: 23V recommended, 28V absolute. It adds an **adjustable current limit in hardware**, so an overload no longer depends on firmware noticing. LCSC lists it at $0.84 against $1.60 at 1,000. `R_ILM = 3334 / I_LIM`.
+
+**Output survival limit: 20V.** With the module unpowered, OUT is rated to VIN + 20V (absolute maximum VIN + 21V), not 28V. A 24V supply on VOUT can destroy it.
+
+#### Input switch — eFuse #1
 | Pin | Value |
 |---|---|
 | OVLO divider | **100k / 9.76k** → 13.5V nominal (13.0–14.0V worst case) |
-| PGTH | **tied to 3V3** — makes PG a pure fault flag |
-| PG | → `PG_INPUT`, 10k pull-up to 3V3 |
-| IMON | **tied directly to GND** (unused) |
+| AUXOFF + FLT | tied together → `PG_INPUT`, 10k pull-up to 3V3. Low on undervoltage, overvoltage, overload or overheating |
+| ILM | **1.02k 1%** → 3.27A. Never short it to GND: that is a fault on this part |
+| ITIMER | 10nF → about 8ms of overload before FLT |
 | EN/UVLO | **3V3 via 10k**. On when housekeeping is up. A VBUS divider cannot meet the 5V recommended maximum at 20V and still turn on below 4V |
 | dVdt | **3.3nF, 50V** |
 
 **OVLO recovery:** the falling threshold is about 12.3V, so a 12V source running at up to 12.6V may not clear a trip by itself. Firmware requests 5V to clear it, then renegotiates.
 
-Trips in 1.2µs. **Sustained-fault envelope bounded at 20V** — LM73100's recommended operating maximum is 23V (28V is absolute maximum only), and 20V is the highest rail a firmware fault can request.
+Trips in 1.2µs. **Sustained-fault envelope bounded at 20V** — the eFuse's recommended operating maximum is 23V (28V is absolute maximum only), and 20V is the highest rail a firmware fault can request.
 
-#### Raw output switch — LM73100 #2
+#### Raw output switch — eFuse #2
 | Pin | Value |
 |---|---|
 | OVLO divider | **100k / 9.76k** → 13.5V. Single-fault redundancy: acts only if the input switch fails closed. Retained deliberately. |
-| PGTH | **tied to 3V3** |
-| PG | → `PG_RAW`, 10k pull-up to 3V3 |
-| IMON | **1.5k to GND**, clamped by the two series diodes of a BAV199 **to GND**, 2.2k series to ADC, 100nF. Pin absolute maximum is **1.8V** (1.5V recommended), so a clamp to 3V3 does not protect it |
+| AUXOFF + FLT | tied together → `PG_RAW`, 10k pull-up to 3V3 |
+| ILM | **1.33k 1%** → 2.5A limit (about 2.25 – 2.75A). Also the current monitor: 10k series to the ADC, 100nF at the pin. TI wants under 50pF directly on ILM, so the 10k sits next to it |
+| ITIMER | 10nF → about 8ms |
 | EN/UVLO | `EN_RAW` via 10k, pull-down, subject to interlock |
 | dVdt | **3.3nF, 50V** |
 | OUT | **Schottky GND→OUT** (OUT abs max −0.3V; inductive host loads drive it negative) |
 
-#### 3V3 output switch — LM73100 #3
+#### 3V3 output switch — eFuse #3
 | Pin | Value |
 |---|---|
 | OVLO divider | **23.2k / 10k** → 4.0V. Guards against a failed buck driving its output high. |
-| PGTH | **tied to 3V3** |
-| PG | unconnected |
-| IMON | **tied directly to GND** |
+| AUXOFF, FLT | unconnected; firmware checks `VOUT_SENSE` |
+| ILM | **1.33k 1%** → 2.5A |
+| ITIMER | 10nF |
 | EN/UVLO | `EN_3V3SW` |
 | dVdt | **3.3nF, 50V** |
 | OUT | **Schottky GND→OUT** |
 
-**Why not a discrete P-FET here:** a P-channel body diode conducts drain→source, so a 12V common VOUT walks back into the buck. Back-to-back FETs plus a level shifter is an LM73100 built from parts. Its OUT is rated 28V and blocks reverse at ~5µA unpowered; a TPS22917-class part tops out at 5.5V and would fail.
+**Why not a discrete P-FET here:** a P-channel body diode conducts drain→source, so a 12V common VOUT walks back into the buck. Back-to-back FETs plus a level shifter is this eFuse built from parts. Its OUT is rated 20V above VIN and blocks reverse at ~5µA unpowered; a TPS22917-class part tops out at 5.5V and would fail.
 
-**PGTH tied to 3V3** on all three switches makes PG a device-fault indicator (de-asserts on EN low, OVLO, thermal) rather than an output-voltage tracker. One divider cannot serve 5V→20V: it needs ratio ≤4.17 to assert at 5V and ≥3.64 to stay under PGTH's **6V absolute maximum** at 20V back-drive, which is too tight against the 1.183–1.223V threshold spread. Output-voltage verification is done by `VOUT_SENSE`. The tie is within ratings with that switch's VIN at 0V: PGTH is rated independently of VIN and recommended up to 5V.
+**`PG_*` is a device-fault indicator**, not an output-voltage tracker: it is low when the switch is off, overvolted, overloaded or overheated. `VOUT_SENSE` checks the output voltage.
 
 #### Soft-start
 
@@ -147,11 +151,11 @@ All three switches use the same `C_dVdt`: **3.3nF**. `SR = 2000 / C(pF)` gives 0
 
 | Output | Ramp, typical | Ramp, slow corner | Inrush into 400µF, typical |
 |---|---|---|---|
-| 3.3V | 5.4ms | 11ms | 0.24A |
-| 5V | 8.3ms | 17ms | 0.24A |
-| 12V | 20ms | 40ms | 0.24A |
+| 3.3V | 5.4ms | 15ms | 0.24A |
+| 5V | 8.3ms | 23ms | 0.24A |
+| 12V | 20ms | 54ms | 0.24A |
 
-The slow corner uses the minimum dVdt current (1.15µA against 2.34µA typical). This matches the LM73100 datasheet's own worked example (12V, 470µF, 3.3nF), which starts without thermal shutdown. It covers a capacitive load only: a host that also draws current during the ramp adds dissipation, so start into a 2A load is a prototype test (§6 group D). **PG timeout is 50ms** to clear the slow corner.
+The slow corner uses the minimum dVdt current (0.81µA against 2.21µA typical). A 12V start into 400µF is within the LM73100 datasheet's own worked example (12V, 470µF, 3.3nF), and the two parts share the dVdt formula. A host that also draws current during the ramp adds dissipation, so start into a 2A load is a prototype test (§6 group D). **PG timeout is 75ms** to clear the slow corner.
 
 #### Housekeeping — TPS70933
 30V in, 150mA, SOT-23-5. Always on, upstream of the input switch. Output capacitance limited to **1.5–47µF effective**. EN is left floating, which enables it; it must never be tied to VIN (7V absolute maximum).
@@ -205,7 +209,7 @@ With no firmware: VBUS sits at the VSET rail (5V), both output switches open, di
 | `VBUS_SENSE` | 33k | 5.6k | 20V → 2.90V | **Upstream** of the input switch, sized for the full fault envelope |
 | `VOUT_SENSE` | 33k | 5.6k | 20V → 2.90V | Same values — sized for external back-drive |
 | `BUCK_SENSE` | 10k | 5.1k | 3.33V → 1.12V | Valid to ~9.6V at minimum VDD (3.234V) |
-| `IMON` | — | 1.5k | 2A → 0.54V | + clamp to GND + 2.2k series + 100nF |
+| `IMON` | — | 1.33k | 2A → 0.48V | + 10k series + 100nF |
 
 All ADC nodes: 100nF at the pin. Verify source impedance against the ADC sampling requirement.
 
@@ -213,10 +217,12 @@ All ADC nodes: 100nF at the pin. Verify source impedance against the ADC samplin
 
 | Threat | Handled by |
 |---|---|
-| Sustained overvoltage 13–20V | Input LM73100 OVLO, 1.2µs disconnect |
-| Short circuit | LM73100 fast trip, 21.9A typ (no min/max) |
-| Sustained overload | Firmware IMON trip (§2.2) |
-| Reverse current | LM73100 integrated back-to-back FETs |
+| Sustained overvoltage 13–20V | Input eFuse OVLO, 1.2µs disconnect |
+| Short circuit | eFuse fast trip at about 2× the limit, 500ns, plus a fixed 22.2A trip |
+| Sustained overload | eFuse current limit at 2.5A, **in hardware**; firmware then turns the output off (§2.2) |
+| Another supply on VOUT | eFuse blocks reverse current. Survives up to **20V**, powered or not |
+| Supply wired backwards on VOUT | Schottky only. **Survives a brief slip, not a strong supply left connected** |
+| 12V on the SWIO pad | N-FET pass switch (below) |
 | Negative VOUT transient | Schottky GND→OUT on both output paths |
 | ESD on CC | TPD2S300 port protector |
 | ESD on VBUS | 1µF 50V at the connector + ESDA25P35-1U1M |
@@ -224,7 +230,11 @@ All ADC nodes: 100nF at the pin. Verify source impedance against the ADC samplin
 
 **CC — TPD2S300.** Its connector side tolerates 24V and is rated ±8kV contact. Its chip side is clamped to 8V maximum, against the HUSB238's 25V limit. It presents 5.1k Rd while unpowered, so a dead module still attaches, and runs from the 3V3 rail with VM tied to VPWR. VBIAS needs 0.1µF rated 50V.
 
-**VBUS — charge sharing.** An 8kV contact strike carries 1.2µC (150pF × 8kV). Into the 1µF connector capacitor that is about 1.2V, or 4V if DC bias has cut it to 0.3µF. From a 20V fault rail that peaks near 24V, inside the LM73100's +28V, and a negative strike stays near −4V against −15V. The diode takes the fast edge. This assumes the capacitor sits at the connector, ahead of every branch. ⚠ Confirm on the bench (§6 group D).
+**VBUS — charge sharing.** An 8kV contact strike carries 1.2µC (150pF × 8kV). Into the 1µF connector capacitor that is about 1.2V, or 4V if DC bias has cut it to 0.3µF. From a 20V fault rail that peaks near 24V, inside the eFuse's +28V, and a negative strike stays near −4V against −15V. The diode takes the fast edge. This assumes the capacitor sits at the connector, ahead of every branch. ⚠ Confirm on the bench (§6 group D).
+
+**SWIO guard.** SWIO is not 5V tolerant and sits next to VOUT, so one solder bridge would kill the MCU. A BSS138 sits in series: gate at 3V3, source to the MCU, drain to the pad, 2.2k pull-up on the MCU side. The FET turns off when the pad rises above about 2V, so the MCU never sees more than 3V3. ⚠ gate 29: confirm that a WCH-LinkE programs through it.
+
+**Firmware cannot brick the board.** Firmware never remaps PD1 (SWIO) or disables debug, and every enable has a pull-down. If a bad build does lock the programmer out, WCH-LinkUtility's *Clear All Code Flash by Power Off* erases the chip while the programmer controls its power.
 
 **Quantified non-threats**, recorded so they are not re-litigated: a 12V/2A load switched off through ~1µH of cable stores 2µJ → ~2V on 1µF. Hot-plug always starts at vSafe5V, so ringing peaks near 10V. The relevant standard is **IEC 61000-4-2 (ESD)**, not 61000-4-5 surge.
 
@@ -237,7 +247,7 @@ All ADC nodes: 100nF at the pin. Verify source impedance against the ADC samplin
 | Protected-bus bulk | 22µF X7R 25V (~11µF effective at 12V) |
 | Buck C_IN / C_OUT | 10µF / 2×22µF X7R |
 | TPS70933 | 1µF in, 10µF out (within 1.5–47µF effective) |
-| LM73100 ×3 | 1µF at IN and OUT each, 3.3nF on dVdt. #1's IN shares the connector capacitor |
+| TPS259470A ×3 | 1µF at IN and OUT each, 3.3nF on dVdt, 10nF on ITIMER. #1's IN shares the connector capacitor |
 | TPD2S300 | 0.1µF 50V on VBIAS, 1µF on VPWR |
 | Decoupling | 100nF per IC |
 | I²C pull-ups | 4.7k |
@@ -289,7 +299,9 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 
 ### 1.10 UI
 
-- **Tap** cycles 3V3 → 5V → 9V → 12V, **skipping rails the source cannot supply**.
+- **Tap** steps 3V3 → 5V → 9V → 12V, **skipping rails the source cannot supply**. **The first tap turns the output off**, and the choice blinks. After 1s with no tap it is applied and goes solid. Stepping from 3V3 to 12V therefore never puts 5V or 9V on the load.
+- **A new module gives no output** until someone picks a voltage.
+- **Something else is already powering VOUT:** before turning on, firmware checks `VOUT_SENSE`. If a voltage is there, the output stays off and red double-blinks.
 - **Long press (2s)** toggles the lock. Also the **fault-clear gesture** — taps are disabled while locked, so a tap-based clear would be unreachable. Clearing does not unlock.
 - **Four amber LEDs** silkscreened `3V3 5V 9V 12V`, one lit at a time. **One red fault LED**, set apart so it never reads as a fifth rail.
 
@@ -297,7 +309,9 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 |---|---|
 | amber alone | selected, negotiated, delivered |
 | red + amber | the rail went away after selection, or a saved selection is unavailable |
+| amber blinking | choice not applied yet, output off |
 | red alone | protection trip |
+| red double-blink | another supply is on VOUT |
 
 - **Saved-but-unavailable selection:** hold output disabled, blink the saved rail's amber, light red. **Never silently substitute.** The selection stays saved and comes up on a capable source without reconfiguration.
 - Charlieplexing is invisible to the user: only one amber is ever lit, and red + amber is time-multiplexed at ~1kHz. Mixed forward voltages are safe because the minimum series pair (1.8V + 1.8V = 3.6V) exceeds the 3.3V rail — **this would not hold at 5V**.
@@ -320,6 +334,7 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 
 ```
 COMMON PRELUDE
+  read VOUT_SENSE; if above 1.0V with both paths never enabled → refuse, red double-blink
   disable both paths
   → wait 1ms for turn-off
   → verify VOUT ≤14V before asserting discharge   (else fault)
@@ -333,7 +348,7 @@ RAW BRANCH (5 / 9 / 12V)
   → poll PD_STATUS1[5:3]; treat PD_RESPONSE as advisory
   → CONFIRM PD_STATUS0 reports the rail requested   (mandatory on 002DD)
   → verify VBUS_SENSE within ±5% of expected
-  → enable raw LM73100
+  → enable raw switch
   → confirm VOUT_SENSE in band AND PG_RAW asserted
 
 3V3 BRANCH
@@ -342,7 +357,7 @@ RAW BRANCH (5 / 9 / 12V)
   → if still insufficient → refuse, red LED
   → enable AP63203
   → verify BUCK_SENSE
-  → enable 3V3 LM73100
+  → enable 3V3 switch
   → confirm VOUT_SENSE ≈3.3V
 
 LEGACY BRANCH (no contract ~2s after attach)
@@ -350,7 +365,7 @@ LEGACY BRANCH (no contract ~2s after attach)
   → 5V_CURRENT gives the classification
   → permit ONLY the 5V rail
   → qualify 3V3 against the classification
-  → enable raw LM73100, confirm VOUT_SENSE and PG_RAW
+  → enable raw switch, confirm VOUT_SENSE and PG_RAW
 ```
 
 **Completion is judged on attached state, contract voltage/current and stable VBUS under a deadline.** `PD_RESPONSE` freshness and clearing semantics are unproven, so it is advisory only.
@@ -365,32 +380,23 @@ LEGACY BRANCH (no contract ~2s after attach)
 | Rebound check | 10ms |
 | Contract settle poll | up to 500ms |
 | ADC acceptance band | ±5% |
-| PG timeout after enable | 50ms |
+| PG timeout after enable | 75ms |
 | Output hold-off after power-on reset | 1s |
 
 **Continuous monitoring:** poll `VBUS_SENSE` and `PD_STATUS0` while running. An unrequested contract change is a fault (HUSB238 OTP can drop the rail to 5V unprompted).
 
 ### 2.2 Overload trip
 
-Error stack, worst-case linear: IMON gain −20.4% / +19.3% · R_IMON 1% · ADC reference (LDO tolerance) ~2% · **ADC total deviation ±6 LSB** = ±3.6% at the 0.54V operating point · clamp leakage ~0.1%. **Total ≈ +25.6% / −27.1%** at the 0.5–1A gain limits. The datasheet's tighter 1–5.5A gain limits (153–207µA/A) apply at the trip point and bring this to **+21.1% / −22.2%**.
+**The eFuse limits current in hardware.** `R_ILM` = 1.33k gives 2.5A typical, and TI specifies ±10% above 1A, so the limit falls between about 2.25A and 2.75A. Past it the eFuse holds the current, `PG_RAW` falls after about 8ms, and firmware turns the output off and follows §2.4. If firmware is hung, the eFuse overheats, shuts itself off and retries by itself.
 
-The **clamp** bounds the IMON pin; **R_IMON provides measurement scaling.** Sizing alone cannot bound the pin, because IMON gain is uncharacterised above 5.5A while the fast trip is 21.9A typical with no maximum.
-
-Firmware trips when the *reading* reaches T, so actual trip = `T/(1+e)`:
-
-```
-earliest = 2.5 / 1.211 = 2.06A
-latest   = 2.5 / 0.778 = 3.21A
-```
-
-| Rated | Nominal trip | Published window | Copper qualified |
+| Rated | Nominal limit | Window | Copper qualified |
 |---|---|---|---|
-| **2A** | **2.50A** | **2.00 – 3.36A** (calculated 2.06 – 3.21A) | **≥3.4A** |
+| **2A** | **2.5A** | **2.25 – 2.75A** | **≥2.8A** |
 
-- **3.4A is a CONTINUOUS requirement.** A unit at the error extreme never trips below 3.36A, so a stable source sustains it indefinitely. Qualify castellations, copper, connector and both series LM73100s **at maximum R_ON (44.85mΩ)** — 0.36W at 2A (179mV drop), 1.01W at 3.36A. ⚠ gate 1b.
-- **Contract current qualifies or refuses; it never raises the trip.**
+- **2.8A is a CONTINUOUS requirement** for castellations, copper, connector and both series switches at maximum R_ON (about 45mΩ each): 0.36W at 2A, 0.70W at 2.8A.
+- `IMON` is a measurement, for firmware and for debugging. It is not the protection.
+- **Contract current qualifies or refuses; it never raises the limit.**
 - **Source-limited faults:** `VBUS_SENSE` below band for >100ms while enabled → fault. ⚠ gate 6b for thresholds.
-- Latency target: detect ≤50ms, output off ≤60ms. Latency bounds the thermal excursion, not the rating.
 
 ### 2.3 Source qualification
 
@@ -404,7 +410,7 @@ latest   = 2.5 / 0.778 = 3.21A
 | 1.0A to 2.25A | enable, derated | contract − 0.25A |
 | <1.0A | skip the rail in the menu | none |
 
-This matters because 20W chargers are common: they offer at most 2.22A at 9V and 1.67A at 12V, and requiring 2.25A would refuse both. The module cannot throttle and the 2.50A trip does not move, so in the derated band **the source's own current limit protects the cable**, and the source-sag fault (§2.4) turns the output off. The derating is documented, not shown on the LEDs. The 3V3 rail keeps its qualify-and-refuse rule.
+This matters because 20W chargers are common: they offer at most 2.22A at 9V and 1.67A at 12V, and requiring 2.25A would refuse both. The module cannot throttle and the 2.5A limit does not move, so in the derated band **the source's own current limit protects the cable**, and the source-sag fault (§2.4) turns the output off. The derating is documented, not shown on the LEDs. The 3V3 rail keeps its qualify-and-refuse rule.
 
 | Legacy `5V_CURRENT` | Classified | 3V3 available (4.75V corner) | Verdict |
 |---|---|---|---|
@@ -423,7 +429,7 @@ The same power-based rule applies to PD contracts — a 9V or 12V PDO may advert
 
 | Fault | Detected by | Immediate action | Retry | Clear |
 |---|---|---|---|---|
-| Overload | IMON > trip, ≤50ms | disable output | 3× | long press |
+| Overload | `PG_RAW` low (about 8ms) | already limited; disable output | 3× | long press |
 | Short | PG de-assert + VOUT low | switch already latched | 3× via EN toggle | long press |
 | OVLO (input) | `PG_INPUT` low + `VBUS_SENSE` high | switch already open | auto — OVLO self-recovers on hysteresis; firmware re-verifies before enabling | — |
 | Thermal | PG de-assert | switch already latched | 3× (5s backoff gives cooldown) | long press |
@@ -438,7 +444,7 @@ The same power-based rule applies to PD contracts — a 9V or 12V PDO may advert
 - Counter **decays to zero after 60s** of stable operation, so unrelated faults never accumulate.
 - **4th consecutive attempt latches** — red LED, output off.
 - **A latch does not survive a power cycle.** `.noinit` is lost on true power removal, so re-plugging gives a fresh budget. Deliberate: unplugging is the one recovery every user can perform. A persistent fault re-latches within three attempts.
-- **Watchdog:** enable IWDG, kick **only from the main loop**, period well under the copper's thermal time constant at 3.4A. Read the reset-cause flag on boot.
+- **Watchdog:** enable IWDG, kick **only from the main loop**, period well under the copper's thermal time constant at 2.8A. Read the reset-cause flag on boot.
 
 ### 2.5 Persistence
 
@@ -472,8 +478,9 @@ Two **page-aligned** 64-byte pages, four 16-byte records each, copy-forward.
 | Source to turn on | qualify-and-refuse | contract ≥1.0A | 9V PDO ≥1.0A | 12V PDO ≥1.0A |
 | Output voltage | 3.3V ±TBD% | source rail less path drop | " | " |
 | Rated continuous | up to 2A, contract-limited | 2A | 2A | 2A |
-| Overload trip nominal | qualify-and-refuse only | 2.50A | " | " |
-| Trip window | n/a | 2.00 – 3.36A | " | " |
+| Overload limit nominal | 2.5A | 2.5A | " | " |
+| Limit window | 2.25 – 2.75A | 2.25 – 2.75A | " | " |
+| Another supply on VOUT | survives to 20V | " | " | " |
 | Path drop @2A (max R_ON) | regulated | 179mV | " | " |
 | Ripple | TBD — specify at 20MHz BW | passes source ripple | " | " |
 | Turn-on ramp / overshoot | 0.61V/ms typical (§1.3), overshoot TBD | TBD | " | " |
@@ -488,63 +495,102 @@ Two **page-aligned** 64-byte pages, four 16-byte records each, copy-forward.
 
 ## 4. MIDI — draft hardware spec
 
-**Job:** a breadboard supply cheap enough to hand out at a hackathon. **Target: under $5 a board at volume.** Not yet priced.
+**Job:** a breadboard supply to hand out at a hackathon. It should be hard to use wrong and very hard to kill.
 
-This section covers the first version: no MCU and no firmware. A smart version (MCU over I²C, INA226, small readout) stays a later option.
+**Plug it in and 5V and 3V3 work.** That part has no firmware in it. A small MCU handles only the RAW rail and the voltage choice.
 
 ### 4.1 Outputs
 
-| Rail | Source | Limit |
-|---|---|---|
-| 5V | AP63205 buck, then SY6280 | 1A typical (0.75–1.25A) |
-| 3V3 | AP63203 buck, then SY6280 | 1A typical (0.75–1.25A) |
-| RAW | the negotiated rail, switched | shares the input limit |
+| Rail | Source | Limit | Default |
+|---|---|---|---|
+| 5V | AP63205 buck | 1A typical (0.85 – 1.15A) | its slide switch |
+| 3V3 | AP63203 buck | 1A typical (0.85 – 1.15A) | its slide switch |
+| RAW | the charger, 9V or 12V | 1A typical (0.85 – 1.15A) | **always off at power-up** |
 
-- **Input limit for the whole board: 1.4A**, set by a TPS259631 eFuse. The three rails share it, so all three cannot run at full current together.
-- **5V needs a source above 5V.** On a 5V-only source the buck runs in dropout and the rail sits below 5V.
-- **RAW is unregulated** and follows the source.
+- **Each rail has its own `TPS259470A` eFuse.** A short or overload on one leaves the others running, as long as the charger keeps up.
+- **RAW does not offer 5V.** The board has a 5V rail already, and a 5V input would pull that rail below 5V.
+- **All three rails at 1A can exceed a 20W charger.** It then cuts out and restarts; nothing is damaged.
 
-### 4.2 Voltage selection
+### 4.2 Using it
 
-One 3-position slide sets HUSB238 VSET: **5V / 9V / 12V**. A 10k stays permanently from VSET to GND, because an open VSET requests **20V**. A dirty or mid-travel switch therefore asks for at most 12V.
+| Control | Does |
+|---|---|
+| 5V and 3V3 slide switches | turn each breadboard rail on or off |
+| **VOLTS** button | picks 9V or 12V for RAW. **Turns RAW off first**; it stays off until RAW is pressed |
+| **RAW** button | turns RAW on or off |
 
-| Position | Switched in | VSET sees |
-|---|---|---|
-| 5V | 0Ω to GND | 0Ω |
-| 9V | 15.4k to GND | 6.06k (table value 6.04k) |
-| 12V | nothing | 10k |
+| Light | Means |
+|---|---|
+| green beside a rail | that rail has power, from this board or anything else |
+| red beside a rail | overload, overheating, or another supply is pushing into it |
+| amber 9V / 12V | what the charger is actually giving |
+| amber "5V only" | weak charger: RAW is unavailable and 5V may sag |
 
-- **ISET = 4.53k → 1.5A**, so a 20W charger's 12V/1.67A qualifies.
-- **`HUSB238_002DD`**, the stocked part. If the source lacks the chosen voltage, it takes the next lower one. The board has no MCU to refuse, so **two LEDs report what arrived**: one lights at 9V and above, the other only at 12V.
+RAW needs two buttons for a voltage change, so one bump cannot put 12V on a 9V part. If the charger has no 12V, firmware skips it. RAW refuses to start while `RAW_SENSE` shows another supply on the header, or after a fault until the button is pressed again.
+
+**Why not a slide switch for the voltage:** HUSB238 reads VSET live with a 2ms debounce. Moving a slide switch would change RAW while a circuit is attached, and between positions it would ask for whatever the resistors add up to.
 
 ### 4.3 Power path
 
 ```
-USB-C ─ HUSB238 ─ [TPS259631: 1.4A, OVLO 13.5V, soft-start] ─ VSYS ─┬─ AP63205 ─ SY6280 ─ 5V
-                                                                    ├─ AP63203 ─ SY6280 ─ 3V3
-                                                                    └─ P-FET ─────────── RAW
+USB-C ─ TPD2S300 (CC) ─ HUSB238
+  VBUS ─┬─ AP63205 ─ [eFuse 1A, OVLO 5.9V] ── 5V
+        ├─ AP63203 ─ [eFuse 1A, OVLO 4.0V] ── 3V3
+        ├─ [eFuse 1A, OVLO 13.5V, EN from MCU] ── RAW
+        └─ HT7533-1 ── 3V3_HK (MCU, CC protector, switches, fault LEDs)
 ```
 
-- The eFuse sits ahead of all bulk capacitance, so only 1µF is on VBUS at attach (USB allows 10µF).
-- eFuse: `R_ILM` 649Ω, OVLO 100k / 9.76k, dVdt 47nF (about 0.9V/ms). It retries by itself after a thermal trip. The red LED lights on overheating or on more than 13.5V at the input. **It does not light on a plain overload:** the eFuse holds the current at 1.4A and VSYS sags until the chip overheats.
-- **One slide switch per rail**, each with a pull-down, so a rail is off if its switch opens.
-- SY6280 blocks reverse current when off. **RAW does not:** the P-FET's body diode lets an external supply on RAW power the board.
+- **With no firmware:** VSET 6.04k asks for 9V, and `HUSB238_002DD` falls back to the next lower voltage. RAW stays off through its pull-down.
+- ISET 4.53k asks for 1.5A. Firmware reads the charger's offers over I²C.
+- Everything on VBUS is rated for a sustained 20V: AP6320x 32V, HT7533-1 30V, HUSB238 30V absolute maximum, eFuse 23V.
+- **eFuse values:** `R_ILM` 3.32k, dVdt 3.3nF (0.61V/ms), ITIMER open. OVLO dividers are 39k/10k (5V), 23.2k/10k (3V3) and 100k/9.76k (RAW), so a failed buck cannot put 9V on the 5V rail.
+- Input capacitance is about 10.6µF nominal. ⚠ Check the inrush at attach against USB's 10µF.
 
-### 4.4 Connections
+### 4.4 What it survives
 
-- **Left pins: 5V and GND. Right pins: 3V3 and GND.** Each pair drops into one side of a breadboard's power rails.
+| Mistake | Result |
+|---|---|
+| Short any output, for any time | eFuse limits, overheats, retries. Red light |
+| Another supply up to **20V** on any output, board on or unplugged | blocked. Red light if the board is on |
+| 12V on the SWIO pad | blocked by the same guard as the Mini (§1.6) |
+| Charger stuck at 20V | 5V and 3V3 keep working, RAW stays off |
+| CC pins shorted to VBUS in a worn plug | TPD2S300 blocks up to 24V |
+| Bad firmware | 5V and 3V3 unaffected, RAW off, reflash over SWIO |
+| **More than 20V on an output** | ⚠ **not protected** |
+| **A strong supply wired backwards and left on** | ⚠ Schottky only; may fail |
+| **Board plugged in back to front** | ⚠ the board survives, but **the user's circuit gets the wrong rail and polarity**. A layout problem, §4.5 |
+
+These are design targets from datasheet ratings. None has been tested.
+
+### 4.5 Connections
+
+- **Left pins: 5V and GND. Right pins: 3V3 and GND.**
 - **RAW on its own 3-pin header, GND / RAW / GND**, away from the breadboard pins and safe to plug in backwards.
-- One LED per rail, lit from the switched output. Test points on every rail, VSYS and GND.
-- Silkscreen: pinout, voltage labels and a QR code to the docs.
+- **Layout must make back to front hard:** the USB-C end overhangs the end of the breadboard, `+` and `−` are printed beside every pin in the breadboard's red and blue order, and an arrow shows which way the board faces. Two-pin rails on a standard breadboard cannot be keyed electrically.
+- Test points on every rail, VBUS and GND. SWIO and GND on pads.
 
-### 4.5 Open
+### 4.6 Open
 
 | Item | Needed |
 |---|---|
-| Price | cost the BOM against $5 |
-| CC and VBUS ESD | CC relies on the HUSB238's own ±6kV rating. Decide whether a handled board needs the Mini's TPD2S300 |
-| Board outline | breadboard rail spacing, connector overhang |
-| Thermal | both bucks at 1A from 12V |
+| Price | about $5.20 of parts at 1,000 boards, before PCB and assembly (below) |
+| 3V3 buck | LCSC showed AP63203 out of stock on 2026-12-22, and it costs $0.87. A cheaper part must still survive 20V in |
+| Board outline | rail spacing, overhang, back-to-front trial with real people |
+| Thermal | both bucks at 1A from 12V; eFuse in a sustained short |
+| Firmware | RAW and voltage choice only |
+
+| Parts, LCSC list price near 1,000 (Nov–Dec 2026) | |
+|---|---|
+| 3× TPS259470A | $2.53 |
+| AP63203 + AP63205 | $1.12 |
+| HUSB238 | $0.29 |
+| TPD2S300 | $0.28 |
+| CH32V003 (500+ price) | $0.17 |
+| 2 inductors, USB-C, LDO, 2 slide switches | $0.33 |
+| Passives, LEDs, diodes, buttons, headers (**estimate**) | $0.50 |
+| **Total** | **about $5.20** |
+
+The first draft's output stage (2× SY6280, TPS259631, P-FET) costs about $0.60 instead of $2.53. Its 5V and 3V3 outputs die above 6V.
 
 ---
 
@@ -585,7 +631,7 @@ Status is derived only from this table. An open gate in group C, D or E does not
 ### A. Schematic-capture blockers
 | # | Gate | Status |
 |---|---|---|
-| 1 | Overvoltage path | ✅ third LM73100, OVLO 13.5V |
+| 1 | Overvoltage path | ✅ input eFuse, OVLO 13.5V |
 | 2 | Input disconnect topology | ✅ no PMOS |
 | 3 | OVLO arbitration | ✅ one disconnect element |
 | 8 | Interlock circuit | ✅ N-FET static inhibit |
@@ -595,25 +641,27 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | 18 | Discharge inhibit circuit | ✅ diode-OR inhibit |
 | 4c | CC ESD network | ✅ TPD2S300, §1.6 |
 | 20b | VBUS ESD network | 🟡 charge-sharing analysis in §1.6; bench confirmation in group D |
-| 22 | LM73100 inrush / dVdt | ✅ 3.3nF on all three, PG timeout 50ms |
+| 22 | Switch inrush / dVdt | ✅ 3.3nF on all three, PG timeout 75ms |
 | 23 | Housekeeping hold-up + brownout | ✅ accept the reset, 1s off after power-on |
-| 24 | IMON clamp | 🟡 two series diodes to GND, 1.5k. Confirm below 1.8V during a fast trip, where IMON gain is not specified |
+| 24 | IMON clamp | ✅ not needed: ILM is limited inside the TPS259470A |
 
 ### B. BOM-freeze blockers
 | # | Gate | Status |
 |---|---|---|
 | 11 | Capacitors | ✅ specified, DC-bias derated |
 | 14 | Area envelope | ✅ ~15×26mm, 4-layer, top-only |
-| **1b** | **Continuous 3.4A path qualification** | 🔴 **OPEN** — copper, connector, castellations, both switches at max R_ON, continuously — or fit an eFuse |
+| 1b | Continuous path qualification | 🟡 eFuse fitted, so 2.8A instead of 3.4A; still needs measuring on final copper |
 | **15** | **Disabled-buck leakage** | 🔴 **OPEN** — no guaranteed off-state leakage maximum; a Zener does not bound it either |
 | **13b** | **Discharge FET + clamp selection** | 🔴 **OPEN** — exact parts from pulse and SOA curves at 0.26J |
-| **28** | **LM73100 land pattern** | 🔴 **OPEN** — KiCad has no RPW0010A footprint; draw it from TI's package drawing |
+| **28** | **TPS259470A land pattern** | 🔴 **OPEN** — KiCad has no RPW0010A footprint; draw it from TI's package drawing |
+| **29** | **SWIO guard** | 🟡 confirm programming and debugging through the FET |
+| **30** | **3V3 buck supply** | 🟡 LCSC showed AP63203 out of stock on 2026-12-22; check stock or qualify AP63200 |
 | **5b** | **Inductor I_SAT** | 🟡 ≈5A provisional; needs guaranteed minimum-on-time data |
 
 ### C. Firmware-release blockers
 | # | Gate | Status |
 |---|---|---|
-| 6 | Overload trip values | ✅ 2A rated, 2.50A nominal, 2.00–3.36A |
+| 6 | Overload limit | ✅ 2A rated, 2.5A nominal, 2.25–2.75A, in hardware |
 | 7 | 3V3 qualify-and-refuse | ✅ decision taken |
 | 21 | Legacy 5V branch | ✅ thresholds at the −5% corner |
 | 4d | 3V3 cold-boot renegotiation | ✅ may request a better PDO |
@@ -625,7 +673,7 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | **19** | **Flash implementation contract** | 🟡 architecture settled; WCH API, linker, interrupts, min-VDD outstanding |
 
 ### D. Prototype qualification (never blocks capture)
-ESD residual at every protected pin · IMON pin voltage during a hard short · start-up into 400µF plus a 2A load · buck thermal on final copper at 5/9/12V in · hot-plug transient · discharge into 400µF and into a live host · MCU current at 24MHz · acceptance-table measurements (ripple, ramp, overshoot, load step).
+ESD residual at every protected pin · 20V applied to VOUT with the module on, off and unplugged · 12V on the SWIO pad · ILM reading through the 10k filter · start-up into 400µF plus a 2A load · buck thermal on final copper at 5/9/12V in · hot-plug transient · discharge into 400µF and into a live host · MCU current at 24MHz · acceptance-table measurements (ripple, ramp, overshoot, load step).
 
 ### E. Product release
 All acceptance TBDs measured and published · all group D tests passed · HUSB238 Rev 2.5 obtained, diffed against Rev 2.0, normative reference re-pinned.
@@ -648,12 +696,12 @@ All acceptance TBDs measured and published · all group D tests passed · HUSB23
 | MCU | CH32V003F4P6 | C5187096 | TSSOP-20 |
 | Housekeeping LDO | TPS70933DBVR | C89347 | SOT-23-5 |
 | 3V3 buck | AP63203WU-7 | C780769 | TSOT-23-6 |
-| Switches ×3 | LM73100RPWR | C3210761 | VQFN-10-HR 2x2 |
+| Switches ×3 | TPS259470ARPWR | C3662799 | VQFN-10-HR 2x2 |
 | USB-C, 5A | TYPE-C-31-M-12 | C165948 | SMD |
 | CC protector | TPD2S300YFFR | C2650411 | DSBGA-9 |
 | VBUS ESD | ESDA25P35-1U1M | TBD | 1610 |
 | D+/D− ESD ×2 | ESD5B5.0ST1G | TBD | SOD-523 |
-| IMON clamp | BAV199, both diodes in series to GND | TBD | SOT-23 |
+| SWIO guard | BSS138 + 2.2k | TBD | SOT-23 |
 | Schottky ×2 | GND→OUT clamp | TBD | SOD-323 |
 | Discharge FET + 150Ω 1W | SOA-selected | TBD | SOT-23 + 2010 |
 | Interlock / inhibit FETs | BSS138 ×2, plus BAT54C for the inhibit OR | TBD | SOT-23 |

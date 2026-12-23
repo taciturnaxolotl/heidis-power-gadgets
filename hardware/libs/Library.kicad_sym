@@ -2,7 +2,7 @@
 	(version 20251024)
 	(generator "kicad_symbol_editor")
 	(generator_version "10.0")
-	(symbol "LM73100"
+	(symbol "TPS259470A"
 		(pin_names
 			(offset 0.762)
 		)
@@ -21,7 +21,7 @@
 				)
 			)
 		)
-		(property "Value" "LM73100"
+		(property "Value" "TPS259470A"
 			(at 0 10.690000000000001 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -42,7 +42,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/gpn/LM7310"
+		(property "Datasheet" "https://www.ti.com/lit/gpn/tps25947"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -53,7 +53,7 @@
 				)
 			)
 		)
-		(property "Description" "5.5A ideal diode with input reverse polarity protection, OVLO and current monitor, VQFN-HR-10 (RPW)"
+		(property "Description" "2.7V to 23V 5.5A eFuse with reverse current blocking, adjustable OVLO and current limit, auto-retry, VQFN-HR-10 (RPW)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -64,10 +64,10 @@
 				)
 			)
 		)
-		(symbol "LM73100_0_1"
+		(symbol "TPS259470A_0_1"
 			(rectangle
-				(start -7.62 8.89)
-				(end 7.62 -8.89)
+				(start -10.16 8.89)
+				(end 10.16 -8.89)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -77,9 +77,9 @@
 				)
 			)
 		)
-		(symbol "LM73100_1_1"
+		(symbol "TPS259470A_1_1"
 			(pin power_in line
-				(at -10.16 6.35 0)
+				(at -12.7 6.35 0)
 				(length 2.54)
 				(name "IN"
 					(effects
@@ -97,7 +97,7 @@
 				)
 			)
 			(pin input line
-				(at -10.16 1.27 0)
+				(at -12.7 1.27 0)
 				(length 2.54)
 				(name "EN/UVLO"
 					(effects
@@ -115,7 +115,7 @@
 				)
 			)
 			(pin input line
-				(at -10.16 -1.27 0)
+				(at -12.7 -1.27 0)
 				(length 2.54)
 				(name "OVLO"
 					(effects
@@ -132,26 +132,8 @@
 					)
 				)
 			)
-			(pin input line
-				(at -10.16 -6.35 0)
-				(length 2.54)
-				(name "PGTH"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "4"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
 			(pin passive line
-				(at 10.16 6.35 180)
+				(at 12.7 6.35 180)
 				(length 2.54)
 				(name "OUT"
 					(effects
@@ -169,9 +151,27 @@
 				)
 			)
 			(pin open_collector line
-				(at 10.16 1.27 180)
+				(at 12.7 3.81 180)
 				(length 2.54)
-				(name "PG"
+				(name "~{FLT}"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "4"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin open_collector line
+				(at 12.7 1.27 180)
+				(length 2.54)
+				(name "AUXOFF"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -187,9 +187,9 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -1.27 180)
+				(at 12.7 -1.27 180)
 				(length 2.54)
-				(name "IMON"
+				(name "ILM"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -205,7 +205,7 @@
 				)
 			)
 			(pin passive line
-				(at 10.16 -3.81 180)
+				(at 12.7 -3.81 180)
 				(length 2.54)
 				(name "DVDT"
 					(effects
@@ -222,10 +222,10 @@
 					)
 				)
 			)
-			(pin no_connect line
-				(at 10.16 -6.35 180)
+			(pin passive line
+				(at 12.7 -6.35 180)
 				(length 2.54)
-				(name "DNC"
+				(name "ITIMER"
 					(effects
 						(font
 							(size 1.27 1.27)

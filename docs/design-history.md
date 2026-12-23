@@ -16,9 +16,11 @@
 | SMAJ13A → SMAJ24A → **no surge TVS** | ESD diode network (unapproved) | The gate was framed around IEC 61000-4-5 surge, which does not apply to a bus-powered port. Reframed to 61000-4-2 ESD, the inductive and hot-plug cases quantify as non-events. |
 | 3A USB-C receptacle | **5A part** | Margin at rated current is the cheapest robustness on the board. |
 | HUSB238 `006DD` | **`004DD`** | `006DD` does not exist. `001DD`/`003xx` enable SOP′, which makes the module *emulate* an e-marker and invite >3A through an unrated cable. |
-
 | No approved CC ESD part | **TPD2S300** | The gate only compared bare diodes. A port protector blocks 24V on the connector side and clamps the chip side to 8V. |
-| BAV199 clamp from IMON to 3V3 | **Same part, both diodes in series to GND, with 1.5k** | IMON is 1.8V absolute maximum. A clamp to 3V3 lets it reach about 4V. |
+| LM73100 ×3 with a firmware overload trip | **TPS259470A ×3** | Same voltage ratings, but the current limit is in hardware. A hung MCU no longer means no overload protection. Also about half the price. |
+| Midi voltage set by a slide switch | **CH32V003 and two buttons** | HUSB238 reads VSET live, so a bumped switch changes RAW under a connected circuit. |
+| Midi outputs through SY6280 and a P-FET | **One TPS259470A per rail** | SY6280 dies above 6V, and the P-FET let a supply on RAW power the board. |
+| BAV199 clamp from IMON to 3V3 | **No clamp** | It could not protect a 1.8V pin. The TPS259470A limits its ILM pin internally. |
 
 ## The CH32X035 fork, closed
 
@@ -54,7 +56,6 @@ Grouped by root cause, because the pattern is more useful than the list.
 | Unused IMON may be left unconnected | Datasheet requires tying it **directly to GND**. |
 | **PGTH rated −0.3 to 28V** | **6V absolute max, 5.5V recommended.** The proposed divider would have exceeded it under external back-drive. |
 | Datasheet Rev 2.5 | The mirrored file is **Rev 2.0**. |
-
 | HUSB238 VIN fed through 1kΩ | Drops 3.1V at the chip's 3.1mA supply current, so a 5V source leaves 1.9V against a 2.9V UVLO. The datasheet shows no resistor. |
 | IMON may be clamped to 3V3 | 1.8V absolute maximum, 1.5V recommended. |
 | IMON gain error is −20.4% / +19.3% at the trip point | Those are the 0.5–1A limits. From 1A to 5.5A it is 153–207µA/A, about ±15%. |
@@ -70,6 +71,7 @@ Grouped by root cause, because the pattern is more useful than the list.
 | ADC contributes ±2 LSB | CH32V003 specifies **±6 LSB total deviation**. At a 0.30V signal that is ±6.4%, enough to invalidate the trip window. |
 | Nothing bounds 3V3 current in hardware | AP63203 has cycle-by-cycle peak (2.5–3.1A) and valley (2.5–3.9A) limits. |
 | Inductor I_SAT > 3.1A peak limit | Derive from the **3.9A valley** maximum plus minimum-on-time rise; ≈5A provisional. |
+| Switch OUT is rated 28V in every state | Only **VIN + 21V** absolute, so about 20V when unpowered. |
 | LM73100 handles sustained 24V | Recommended operating max is **23V**; 28V is absolute maximum only. Envelope bounded at 20V. |
 | 3V3-path OVLO refuses to close into a high rail | OVLO monitors **IN**, not OUT. |
 | PG is a universal fault flag | Combined indicator; meaningless before enable, and high-impedance when its own VIN is absent. |

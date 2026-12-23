@@ -3,11 +3,11 @@
 	(generator "eeschema")
 	(generator_version "10.0")
 	(uuid "48c07a6d-7d12-512e-ace9-d7bb05446d7e")
-	(paper "User" 200.66 165.1)
+	(paper "User" 200.66 203.2)
 	(title_block
 		(title "Heidi's Power Gadget: Mini")
 		(date "2026-12-23")
-		(rev "0.1")
+		(rev "0.2")
 		(company "Kieran Klukas")
 		(comment 1 "SPDX-License-Identifier: CERN-OHL-W-2.0")
 	)
@@ -2041,6 +2041,318 @@
 						)
 					)
 					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
+		(symbol "Transistor_FET:BSS138"
+			(pin_names
+				(offset 0)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "Q"
+				(at 5.08 1.905 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Value" "BSS138"
+				(at 5.08 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+				(at 5.08 2.54 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "N-Channel MOSFET"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "SOT?23*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "BSS138_0_1"
+				(polyline
+					(pts
+						(xy 0.254 1.905) (xy 0.254 -1.905)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.254 0) (xy -2.54 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 2.286) (xy 0.762 1.27)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 0.508) (xy 0.762 -0.508)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.27) (xy 0.762 -2.286)
+					)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0.762 -1.778) (xy 3.302 -1.778) (xy 3.302 1.778) (xy 0.762 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 1.016 0) (xy 2.032 0.381) (xy 2.032 -0.381) (xy 1.016 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 1.651 0)
+					(radius 2.794)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 2.54) (xy 2.54 1.778)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 2.54 1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(circle
+					(center 2.54 -1.778)
+					(radius 0.254)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type outline)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 2.921 0.381) (xy 3.683 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 3.302 0.381) (xy 2.921 -0.254) (xy 3.683 -0.254) (xy 3.302 0.381)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "BSS138_1_1"
+				(pin input line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "G"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 -5.08 90)
+					(length 2.54)
+					(name "S"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 2.54 5.08 270)
+					(length 2.54)
+					(name "D"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -5902,7 +6214,7 @@
 		)
 		(uuid "c91e2e49-01af-5968-b353-4574e4531b5c")
 	)
-	(label "SWIO"
+	(label "SWIO_EXT"
 		(at 59.69 120.65 180)
 		(effects
 			(font
@@ -5910,7 +6222,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "d9e1612e-f35e-5048-9743-71e62db132ed")
+		(uuid "48e16e35-2fba-58f1-a8e7-db43b23dee4e")
 	)
 	(wire
 		(pts
@@ -6031,7 +6343,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "SWIO"
+		(property "Value" "SWIO_EXT"
 			(at 55.14 135.46 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6097,7 +6409,7 @@
 		)
 		(uuid "4c2f97c8-e92b-516f-ac62-858c10e886fe")
 	)
-	(label "SWIO"
+	(label "SWIO_EXT"
 		(at 53.34 139.7 180)
 		(effects
 			(font
@@ -6105,7 +6417,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "19026fe3-496e-538e-a6da-4166fae87111")
+		(uuid "54122316-e107-5833-9829-69f6c22d554c")
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
@@ -6262,71 +6574,498 @@
 			)
 		)
 	)
+	(rectangle
+		(start 15.24 153.035)
+		(end 76.2 187.96)
+		(stroke
+			(width 0.1)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "6418587a-37cb-506a-ae8f-709105f4349c")
+	)
+	(text "SWIO guard (survives 12V on the pad)"
+		(exclude_from_sim no)
+		(at 74.7 186.56 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "79398e79-d657-51f4-b20f-6d94955e0925")
+	)
+	(symbol
+		(lib_id "Transistor_FET:BSS138")
+		(at 43.18 170.18 90)
+		(mirror x)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e1d42a77-c784-500b-aa0d-9dbec078e498")
+		(property "Reference" "Q4"
+			(at 43.18 175.78 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "BSS138"
+			(at 43.18 177.68 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
+			(at 43.18 170.18 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://www.onsemi.com/pub/Collateral/BSS138-D.PDF"
+			(at 43.18 170.18 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "50V Vds, 0.22A Id, N-Channel MOSFET, SOT-23"
+			(at 43.18 170.18 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9e63c8cd-ce6e-5c25-b985-a1a9a61c466f")
+		)
+		(pin "2"
+			(uuid "49ee5d6a-8a90-57cf-a2be-2d4b68d81357")
+		)
+		(pin "3"
+			(uuid "54630874-6047-53a1-b40c-6ed17ee6c285")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e"
+					(reference "Q4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 43.18 165.1) (xy 43.18 160.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1d56e1c-b173-52d1-a5b1-dcc95a14c38c")
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 43.18 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7e547a89-f0a3-542b-89ac-1f6463b0b08d")
+		(property "Reference" "#PWR114"
+			(at 43.18 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3V3"
+			(at 43.18 156.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 43.18 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 43.18 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 43.18 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6c06e132-0175-56da-b1ca-5895a395a2c4")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e"
+					(reference "#PWR114")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 53.34 160.02 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "df79b483-dfc6-5e7e-80ae-7f76afa6b1df")
+		(property "Reference" "#PWR115"
+			(at 53.34 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "3V3"
+			(at 53.34 156.42 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 53.34 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3\""
+			(at 53.34 160.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bb961450-79db-588b-92bb-c73ed17323f4")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e"
+					(reference "#PWR115")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R_Small")
+		(at 53.34 166.37 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "95f83b8c-5a1b-569d-9a1b-21bf239f7085")
+		(property "Reference" "R36"
+			(at 55.24 165.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2kΩ"
+			(at 55.24 167.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 53.34 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 53.34 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor, small symbol"
+			(at 53.34 166.37 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3780a377-818a-5dcd-8095-fee4c460d954")
+		)
+		(pin "2"
+			(uuid "049271b7-ca5e-5b61-9a51-4c4dd946c3ee")
+		)
+		(instances
+			(project "mini"
+				(path "/48c07a6d-7d12-512e-ace9-d7bb05446d7e"
+					(reference "R36")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 53.34 160.02) (xy 53.34 163.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4407cf99-2ebb-59d2-9610-6f1f45c8b888")
+	)
+	(wire
+		(pts
+			(xy 53.34 168.91) (xy 53.34 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "20c7a5d1-9c56-5541-a6a9-aab184ab3a8d")
+	)
+	(wire
+		(pts
+			(xy 48.26 172.72) (xy 53.34 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "150136f6-dade-5230-b270-a701cd569952")
+	)
+	(wire
+		(pts
+			(xy 53.34 172.72) (xy 57.15 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3f66d679-02e0-584b-ab92-33bd2d4cfc4e")
+	)
+	(label "SWIO"
+		(at 57.15 172.72 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "6f8f46d4-d2cb-5d65-a75f-d899dee95137")
+	)
+	(wire
+		(pts
+			(xy 38.1 172.72) (xy 33.02 172.72)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "08ed1b76-6ac0-532b-a78f-4fe1b1890107")
+	)
+	(label "SWIO_EXT"
+		(at 33.02 172.72 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "7913aca9-df83-549a-a890-14795d3d66f4")
+	)
 	(junction
 		(at 96.52 80.01)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "72669e40-c2f4-5ead-9dc0-0a23edded3fc")
+		(uuid "1ec24b95-7a57-5735-82dd-d6c9e2e9226e")
 	)
 	(junction
 		(at 96.52 87.63)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c42a0c8d-c551-5eef-84f5-1bc7cef92043")
+		(uuid "d502f25a-fc2e-5a8d-a7ff-7bc5a436e53c")
 	)
 	(junction
 		(at 106.68 80.01)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "87cb58b2-b7a4-5d24-b8c4-272fca83243a")
+		(uuid "18351496-d0bd-5227-91c2-06c43bfbe4a0")
 	)
 	(junction
 		(at 106.68 87.63)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e0c2e2d0-076b-5f06-9d38-5afae23aae8a")
+		(uuid "79b89b63-0388-5d02-8dc8-cea40a79f65c")
 	)
 	(junction
 		(at 96.52 95.25)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d037466d-c58e-5f7b-ba74-c138d22ec17f")
+		(uuid "ff8d6707-d7d8-5ea1-be65-c25c7cb1f88c")
 	)
 	(junction
 		(at 106.68 95.25)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "db678fc9-5ad6-542e-8705-94942ede9481")
+		(uuid "8765ae4d-5380-5c80-975c-137d0626c074")
 	)
 	(junction
 		(at 148.59 82.55)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "2fc533e9-9809-5d15-b0fd-0ec23519b8ef")
+		(uuid "1ffefa54-33fc-57a8-a28c-97863901436a")
 	)
 	(junction
 		(at 30.48 120.65)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "99f6ad71-6dbf-5663-b00b-9903f37ff312")
+		(uuid "767d1593-74a9-5dc2-8db1-a70073359534")
 	)
 	(junction
 		(at 30.48 123.19)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "8b314a5c-9fa7-57b5-8342-531626a6de9a")
+		(uuid "b4a4fd71-4809-5549-b666-0191a392903f")
 	)
 	(junction
 		(at 30.48 130.81)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "7001871f-0f89-5f48-b65c-8de984ff2938")
+		(uuid "d42c2c84-f946-5eb5-84ac-f2df99f55f5d")
 	)
 	(junction
 		(at 30.48 133.35)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "daf0e95e-34d8-5d91-b4f6-91b1f5170af8")
+		(uuid "0f7f6259-afa8-51e6-8d4a-47d42df24c69")
+	)
+	(junction
+		(at 53.34 172.72)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "16d3b6b5-1125-5808-b333-b87a60b27dd4")
 	)
 	(sheet_instances
 		(path "/"
