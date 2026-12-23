@@ -1,0 +1,177 @@
+(footprint "ST_QFN-2L_1610_ESDA25P35"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "ST 1610 QFN-2L TVS, 1.6x1.0mm, pin 1 cathode (https://www.st.com/resource/en/datasheet/esda25p35-1u1m.pdf)")
+	(tags "TVS 1610 ESDA25P35")
+	(property "Reference" "REF**"
+		(at 0 -1.5 0)
+		(layer "F.SilkS")
+		(uuid "d89d87d3-2870-5148-b942-0fe086781815")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "ST_QFN-2L_1610_ESDA25P35"
+		(at 0 1.5 0)
+		(layer "F.Fab")
+		(uuid "e536d8da-3eff-5c03-b159-e764301e4b24")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(pad "1" smd roundrect
+		(at -0.625 0)
+		(size 0.55 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.09090909091)
+		(uuid "33fa5484-c764-58c3-831e-87d8b2c6f31d")
+	)
+	(pad "2" smd roundrect
+		(at 0.625 0)
+		(size 0.55 0.8)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.09090909091)
+		(uuid "fa668fbd-a211-55bf-a4fe-6bebe19ddd7d")
+	)
+	(fp_line
+		(start -0.55 -0.5)
+		(end 0.8 -0.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "7ac55b01-3de9-506f-b249-6cd6ad4262e0")
+	)
+	(fp_line
+		(start 0.8 -0.5)
+		(end 0.8 0.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "9cdc732b-a601-5d1f-a949-a8b2a000c861")
+	)
+	(fp_line
+		(start 0.8 0.5)
+		(end -0.8 0.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "25032b1e-2c07-58a4-b17d-a41173edf9c8")
+	)
+	(fp_line
+		(start -0.8 0.5)
+		(end -0.8 -0.25)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "99271ea6-4efa-5971-82c2-1d7ee6121ca6")
+	)
+	(fp_line
+		(start -0.8 -0.25)
+		(end -0.55 -0.5)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "6ae296db-98f4-5af0-ba25-5cb2530ee89b")
+	)
+	(fp_line
+		(start -1.15 -0.75)
+		(end 1.15 -0.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "5fc453a2-d22d-57ca-a241-b2ead2ec77a9")
+	)
+	(fp_line
+		(start 1.15 -0.75)
+		(end 1.15 0.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "727f21e5-dcc1-5c44-b5b2-5ced38387c3c")
+	)
+	(fp_line
+		(start 1.15 0.75)
+		(end -1.15 0.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "cb0a0017-7a46-59a2-a38a-bbefaa13482c")
+	)
+	(fp_line
+		(start -1.15 0.75)
+		(end -1.15 -0.75)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "e376d6b4-bf01-5459-968b-32766c92eaeb")
+	)
+	(fp_line
+		(start 0.9 -0.62)
+		(end -1.1 -0.62)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "c87dab9b-2bf7-581f-b27d-2d65eaf435b9")
+	)
+	(fp_line
+		(start -1.1 -0.62)
+		(end -1.1 0.62)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "efc9a7b8-852c-5984-a064-3abf9e910843")
+	)
+	(fp_line
+		(start -1.1 0.62)
+		(end 0.9 0.62)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "695b66c1-2ed4-5bd2-b05d-b4dd034c3ff3")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "de85cba6-61e9-5149-b99a-2ad353c2b601")
+		(effects
+			(font
+				(size 0.4 0.4)
+				(thickness 0.06)
+			)
+		)
+	)
+	(embedded_fonts no)
+)

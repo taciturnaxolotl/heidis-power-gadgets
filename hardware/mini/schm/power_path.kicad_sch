@@ -7,7 +7,7 @@
 	(title_block
 		(title "Heidi's Power Gadget: Mini")
 		(date "2026-12-23")
-		(rev "0.3")
+		(rev "0.4")
 		(company "Kieran Klukas")
 	)
 	(lib_symbols
@@ -40,7 +40,7 @@
 					)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2815,7 +2815,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 68.58 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -4480,7 +4480,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 191.77 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -7693,7 +7693,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 191.77 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -13159,7 +13159,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Diode_SMD:D_SOD-323"
 			(at 251.46 181.61 90)
 			(hide yes)
 			(show_name no)

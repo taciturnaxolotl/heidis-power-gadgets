@@ -7,7 +7,7 @@
 	(title_block
 		(title "Heidi's Power Gadget: Midi")
 		(date "2026-12-23")
-		(rev "0.3")
+		(rev "0.4")
 		(company "Kieran Klukas")
 	)
 	(lib_symbols
@@ -1879,7 +1879,7 @@
 					)
 				)
 			)
-			(property "Footprint" "Package_BGA:Texas_DSBGA-9_1.4715x1.4715mm_Layout3x3_P0.5mm"
+			(property "Footprint" "Library:Texas_YFF0009_DSBGA-9_1.36x1.36mm_Layout3x3_P0.4mm"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2909,7 +2909,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:ST_QFN-2L_1610_ESDA25P35"
 			(at 86.36 41.91 90)
 			(hide yes)
 			(show_name no)
@@ -5021,7 +5021,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-9_1.4715x1.4715mm_Layout3x3_P0.5mm"
+		(property "Footprint" "Library:Texas_YFF0009_DSBGA-9_1.36x1.36mm_Layout3x3_P0.4mm"
 			(at 68.58 123.19 0)
 			(hide yes)
 			(show_name no)

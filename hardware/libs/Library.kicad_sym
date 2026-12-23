@@ -31,7 +31,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -290,7 +290,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Package_BGA:Texas_DSBGA-9_1.4715x1.4715mm_Layout3x3_P0.5mm"
+		(property "Footprint" "Library:Texas_YFF0009_DSBGA-9_1.36x1.36mm_Layout3x3_P0.4mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

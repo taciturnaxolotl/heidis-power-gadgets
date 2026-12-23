@@ -321,8 +321,10 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 
 - **~15 × 26mm, four-layer, TOP SIDE ONLY.** A castellated module reflows flat onto the host; bottom-side parts would collide. The bottom layer is uninterrupted ground and thermal copper.
 - 0201 passives; ~87 placements.
-- Castellations along both 26mm edges (~20 positions each at 1.27mm): **≥3 each for VOUT and GND**, SWIO, GND, plus anchor pads flanking the connector.
-- Connector at one short end. USB-C insertion force lands on the module's own joints — anchor pads are structural, not electrical.
+- **Castellations: six per 26mm edge at 2.54mm pitch, 1.0mm holes.** Power edge: 3 × VOUT, 3 × GND. Programming edge: SWIO, then 5 × GND.
+- The earlier 20 positions at 1.27mm cannot be made at JLCPCB, which wants 0.6mm between holes and 3mm (preferably 5mm) from a hole to the board corner. 2.54mm is also easier to solder by hand.
+- Connector at one short end. USB-C insertion force lands on the module's own joints, so the five GND pads on the programming edge double as anchors. The corner rule leaves no room for anchors beside the connector on a 15mm edge.
+- The TPD2S300's pads sit 0.17mm apart, so the board's copper clearance rule must be 0.15mm or less.
 - Keep the buck hot loop tight and away from the ADC dividers.
 - Group config and power castellations on **different edges**.
 - **Programming: SWIO + GND on top-side test pads** — castellations get buried by host routing. Program with USB-C attached so the module self-powers; the programmer supplies SWIO and GND only.
@@ -655,7 +657,8 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | 1b | Continuous path qualification | 🟡 eFuse fitted, so 2.8A instead of 3.4A; still needs measuring on final copper |
 | **15** | **Disabled-buck leakage** | 🔴 **OPEN** — no guaranteed off-state leakage maximum; a Zener does not bound it either |
 | **13b** | **Discharge FET + clamp selection** | 🔴 **OPEN** — exact parts from pulse and SOA curves at 0.26J |
-| **28** | **TPS259470A land pattern** | 🔴 **OPEN** — KiCad has no RPW0010A footprint; draw it from TI's package drawing |
+| 28 | TPS259470A land pattern | ✅ drawn from TI 4225183, in `hardware/libs/Library.pretty` |
+| **32** | **HUSB238 exposed pad** | 🟡 KiCad's default footprint has a 1.8 × 2.5mm pad; check it against Hynetek's package drawing before ordering |
 | **29** | **SWIO guard** | 🟡 confirm programming and debugging through the FET |
 | 30 | 3V3 buck supply | ✅ TPS54302: about 32,000 at LCSC on 2026-12-22 |
 | **31** | **CC protector supply** | 🟡 LCSC had only 191 TPD2S300 in its latest listing. Fine for prototypes; a 1,000-board run needs another source |

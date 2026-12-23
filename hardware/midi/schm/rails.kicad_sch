@@ -7,7 +7,7 @@
 	(title_block
 		(title "Heidi's Power Gadget: Midi")
 		(date "2026-12-23")
-		(rev "0.3")
+		(rev "0.4")
 		(company "Kieran Klukas")
 	)
 	(lib_symbols
@@ -1095,7 +1095,7 @@
 					)
 				)
 			)
-			(property "Footprint" ""
+			(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -5404,7 +5404,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 177.8 35.56 0)
 			(hide yes)
 			(show_name no)
@@ -7448,7 +7448,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 177.8 83.82 0)
 			(hide yes)
 			(show_name no)
@@ -9492,7 +9492,7 @@
 				)
 			)
 		)
-		(property "Footprint" ""
+		(property "Footprint" "Library:Texas_RPW0010A_VQFN-HR-10_2x2mm"
 			(at 177.8 132.08 0)
 			(hide yes)
 			(show_name no)
