@@ -33,6 +33,7 @@
 | 5 / 9 / 12V | negotiated from the brick, no regulator | **2A** |
 | 3V3 | on-module synchronous buck, from whatever rail is negotiated | **2A** |
 
+- **Heat (estimate, not measured):** 3V3 at 2A from 12V dissipates about 1.15W. Hanging in free air, the board would run about 85–120°C above ambient at the buck, which is too hot. Soldered to a host board with generous ground copper (assumed 25°C/W) it is about 40°C above. **Rate 3V3 at 1A in free air, 2A only when soldered down.** 12V at 2A is about 0.53W: 40–55°C above ambient in free air, about 20°C soldered.
 - **Published claim:** *up to 2A capability; guaranteed current depends on source contract, input voltage, ambient and thermal validation.*
 - **Maximum power 24W** (12V × 2A).
 - **12V ceiling** enforced by (a) firmware whitelist on `PDO_SELECT`, and (b) the input eFuse's OVLO. **Not** by VSET, which I²C overrides.
@@ -163,7 +164,7 @@ The slow corner uses the minimum dVdt current (0.81µA against 2.21µA typical).
 **Brownout:** a PD hard reset removes VBUS for up to about a second, which no practical capacitor bridges. The module therefore accepts a reset. The MCU's brown-out reset stays enabled, all enables fall to their pull-downs, and firmware holds the output **off for 1s after every power-on reset**. A source that collapses on overload then cycles slowly instead of hammering the load. The retry counter is lost in this case, and that is accepted.
 
 #### 3V3 buck — TPS54302
-4.5–28V in (30V absolute maximum), 3A, 400kHz, SOT-23-6, θJA 119°C/W on a standard board and 57°C/W on TI's. **L = 6.8µH**, **C_OUT = 2×22µF**, C_IN = 10µF. Feedback **100k / 22.1k 1%** with **47pF** across the top: 3.29V typical, about 3.15–3.44V over reference and resistor tolerance. These are TI's own table values. EN floats enabled → **pull-down required**.
+4.5–28V in (30V absolute maximum), 3A, 400kHz, SOT-23-6, θJA 119°C/W on a standard board and 57°C/W on TI's. **L = 6.8µH**, **C_OUT = 2×22µF**, C_IN = 10µF + 100nF at the pin. Feedback **100k / 21.5k 1%** with **22pF** across the top: 3.37V typical with no load, 3.23–3.51V over reference and resistor tolerance. At 2A the switch and copper drop up to 0.12V, so VOUT stays between about 3.11V and 3.51V. TI's table uses 22.1k and 47pF. 22.1k let a loaded output fall to about 3.03V. 47pF with DC-derated output capacitors pushed the simulated loop crossover to 100kHz and beyond at the no-host-load corner, above TI's 40kHz guidance; 22pF keeps at least 65° of phase margin in that model. EN floats enabled → **pull-down required**.
 
 - The buck's own limits are 4–6A peak. **eFuse #3 limits the output first**, at about 2.5A.
 - Inductor peak at that limit is about 3.2A from 12V, inside the FXL0530-6R8's 4A saturation rating. A fault on the buck side of the eFuse can exceed it until the buck hiccups.
@@ -246,7 +247,7 @@ All ADC nodes: 100nF at the pin. Verify source impedance against the ADC samplin
 | HUSB238 VIN | 100nF at the pin, sharing the 1µF 50V connector capacitor. No series resistor |
 | Upstream bulk | **1µF X7R 50V 0805 at the connector** — also absorbs VBUS ESD charge (§1.6). Keep upstream total ≤ 4µF |
 | Protected-bus bulk | 22µF X7R 25V (~11µF effective at 12V) |
-| Buck C_IN / C_OUT | 10µF / 2×22µF X7R |
+| Buck C_IN / C_OUT | 10µF + 100nF 50V / 2×22µF **25V** (a lower rating loses too much capacitance to DC bias) |
 | TPS70933 | 1µF in, 10µF out (within 1.5–47µF effective) |
 | TPS259470A ×3 | 1µF at IN and OUT each, 3.3nF on dVdt, 10nF on ITIMER. #1's IN shares the connector capacitor |
 | TPD2S300 | 0.1µF 50V on VBIAS, 1µF on VPWR |
@@ -320,9 +321,9 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 ### 1.11 Layout
 
 - **20.3 × 34.3mm, four-layer, TOP SIDE ONLY.** The original 15 × 26mm target has 390mm² and the parts need about 590mm² with their courtyards, so they cannot fit on one side of it. A castellated module reflows flat onto the host; bottom-side parts would collide. The bottom layer is uninterrupted ground and thermal copper.
-- 0201 passives; 101 parts. Layers: top parts and signals, ground, signals and power, ground.
+- 0201 passives; 102 parts. Layers: top parts and signals, ground, signals and power, ground.
 - JLCPCB standard rules: 0.1mm clearance, 0.13mm tracks, 0.3mm via holes in 0.5mm pads.
-- Calculated copper loss at 2.8A is about 0.14W from the connector to VOUT, assuming 1oz outer and 0.5oz inner copper.
+- Calculated copper loss at 2.8A is about 0.12W from the connector to VOUT, assuming 1oz outer and 0.5oz inner copper.
 - **Castellations: six per long edge at 2.54mm pitch, 1.0mm holes.** Power edge: 3 × VOUT, 3 × GND. Programming edge: SWIO, then 5 × GND.
 - The earlier 20 positions at 1.27mm cannot be made at JLCPCB, which wants 0.6mm between holes and 3mm (preferably 5mm) from a hole to the board corner. 2.54mm is also easier to solder by hand.
 - Connector at one short end. USB-C insertion force lands on the module's own joints, so the five GND pads on the programming edge double as anchors. There are no anchors beside the connector.
@@ -363,7 +364,7 @@ RAW BRANCH (5 / 9 / 12V)
   → enable the 3V3 buck
   → verify BUCK_SENSE
   → enable 3V3 switch
-  → confirm VOUT_SENSE ≈3.3V
+  → confirm VOUT_SENSE between 3.0V and 3.6V
 
 LEGACY BRANCH (no contract ~2s after attach)
   → read PD_STATUS1: 5V_VOLTAGE must be 1
@@ -384,7 +385,7 @@ LEGACY BRANCH (no contract ~2s after attach)
 | Discharge timeout | 200ms |
 | Rebound check | 10ms |
 | Contract settle poll | up to 500ms |
-| ADC acceptance band | ±5% |
+| ADC acceptance band | ±5%, except the 3V3 output: 3.0–3.6V |
 | PG timeout after enable | 75ms |
 | Output hold-off after power-on reset | 1s |
 
@@ -549,7 +550,7 @@ USB-C ─ TPD2S300 (CC) ─ HUSB238
 - ISET 4.53k asks for 1.5A. Firmware reads the charger's offers over I²C.
 - Everything on VBUS is rated for a sustained 20V: TPS54302 28V, HT7533-1 30V, HUSB238 30V absolute maximum, eFuse 23V.
 - **eFuse values:** `R_ILM` 3.32k, dVdt 3.3nF (0.61V/ms), ITIMER open. OVLO dividers are 39k/10k (5V), 23.2k/10k (3V3) and 100k/9.76k (RAW), so a failed buck cannot put 9V on the 5V rail.
-- **Buck values:** 5V uses 100k / 13.3k 1%, 75pF and 10µH (5.08V typical). 3V3 uses 100k / 22.1k 1%, 47pF and 6.8µH.
+- **Buck values:** 5V uses 100k / 13.3k 1%, 33pF and 10µH (5.08V typical). 3V3 uses 100k / 22.1k 1%, 22pF and 6.8µH. The feedforward capacitors are smaller than TI's table for the reason in §1.3. Each buck has 4.7µF + 100nF at VIN and 2×22µF 25V at the output. Each eFuse has its own input capacitor, as TI asks.
 - Input capacitance is about 10.6µF nominal. ⚠ Check the inrush at attach against USB's 10µF.
 
 ### 4.4 What it survives
@@ -683,7 +684,7 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | **19** | **Flash implementation contract** | 🟡 architecture settled; WCH API, linker, interrupts, min-VDD outstanding |
 
 ### D. Prototype qualification (never blocks capture)
-ESD residual at every protected pin · 20V applied to VOUT with the module on, off and unplugged · 12V on the SWIO pad · ILM reading through the 10k filter · start-up into 400µF plus a 2A load · buck thermal on final copper at 5/9/12V in · hot-plug transient · discharge into 400µF and into a live host · MCU current at 24MHz · acceptance-table measurements (ripple, ramp, overshoot, load step).
+ESD residual at every protected pin · 20V applied to VOUT with the module on, off and unplugged · 12V on the SWIO pad · ILM reading through the 10k filter · start-up into 400µF plus a 2A load · buck thermal on final copper at 5/9/12V in · hot-plug transient · discharge into 400µF and into a live host · MCU current at 24MHz · acceptance-table measurements (ripple, ramp, overshoot, load step). · 3V3 load step and loop response with 0, 100 and 400µF hosts · eFuse OUT undershoot during a hard short (simulation goes past −2V with a 10cm lead) · board temperature in free air and soldered, against the §1.1 estimate
 
 ### E. Product release
 All acceptance TBDs measured and published · all group D tests passed · HUSB238 Rev 2.5 obtained, diffed against Rev 2.0, normative reference re-pinned.
