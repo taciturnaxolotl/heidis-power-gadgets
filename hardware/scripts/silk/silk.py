@@ -16,7 +16,7 @@ from board import Board, render, OX, OY
 from glyphs import text
 
 TAG = '4e1d1000'
-REV, DATE = 'r0.8', 'dec 2026'
+REVS, DATE = {'mini': 'r0.9', 'midi': 'r0.8'}, 'dec 2026'
 PAD_CLR, EDGE_CLR, MIN_W, LINE = 0.15, 0.25, 0.13, 0.15
 BUNGEE = 'Bungee-Regular.ttf'
 
@@ -66,7 +66,7 @@ def back_mini(W):
     G.append(word('MINI', 1.3, -29.45, 2.3, BUNGEE, align='l', fit=8.2))
     for y, t in ((-28.75, 'USB-C in, up to 2A'), (-30.2, '3.3 / 5 / 9 / 12V')): G.append(word(t, W - 1.3, y, 0.9, 'black', align='r', fit=9.0))
     G.append(word('kieran klukas  /  dunkirk.sh', cx, -31.75, 0.95, 'black', fit=17.6))
-    G.append(word(f'{REV}  /  {DATE}  /  CERN-OHL-W-2.0', cx, -33.15, 0.9, 'black', fit=17.6))
+    G.append(word(f'{REVS["mini"]}  /  {DATE}  /  CERN-OHL-W-2.0', cx, -33.15, 0.9, 'black', fit=17.6))
     return unary_union(G)
 
 def back_midi(W):
@@ -84,7 +84,7 @@ def back_midi(W):
     for y, t in ((-15.85, '5V and 3.3V, 1A each'), (-17.4, 'RAW 9 or 12V, starts off')): G.append(word(t, lx + 9.6, y, 1.0, 'black', align='l', fit=12.8))
     G.append(word('Solder the 2x2 pins on this side.', lx, -19.6, 1.05, 'black', align='l', fit=22.4))
     G.append(word('kieran klukas  /  dunkirk.sh', lx, -21.4, 0.95, 'black', align='l'))
-    G.append(word(f'{REV}  /  {DATE}  /  CERN-OHL-W-2.0', lx, -22.95, 0.95, 'black', align='l', fit=22.4))
+    G.append(word(f'{REVS["midi"]}  /  {DATE}  /  CERN-OHL-W-2.0', lx, -22.95, 0.95, 'black', align='l', fit=22.4))
     for x, t in ((W - 29.6, 'GND'), (W - 26.5, 'RAW'), (W - 23.4, 'GND')): G.append(word(t, x, -25.65, 0.85, 'black'))
     # breadboard pins, mirrored: 3V3 on the left
     for x, t in ((4.02, '3V3'), (W - 4.02, '5V')):
