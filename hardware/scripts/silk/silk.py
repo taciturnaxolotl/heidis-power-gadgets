@@ -32,11 +32,12 @@ def word(t, x, y, cap, font='xbold', track=0.04, align='c', rot=0, fit=None):
     if align != 'c': g = move(g, w/2 if align == 'l' else -w/2, 0)
     return move(affinity.rotate(g, rot, origin=(0, 0)), x, y)
 def pill(x0, y0, x1, y1, r=0.35): return box(x0 + r, y0 + r, x1 - r, y1 - r).buffer(r)
-def bracket(x, y0, y1, t, cap, side):
-    """a name reading along the edge, with a bracket beside it spanning the pads it covers. side: +1 when the pads are to the right.
-    Mostly open, so vias have somewhere to go"""
-    c = (y0 + y1)/2; line = LineString([(x + side*0.55, y0), (x + side*0.85, y0), (x + side*0.85, y1), (x + side*0.55, y1)]).buffer(0.1, cap_style=2, join_style=2)
-    return line.union(word(t, x - side*0.1, c, cap, 'black', rot=-90*side, track=0.08))
+def bracket(x, y0, y1, t, cap, side, reach):
+    """a name reading along the edge, with a bracket that wraps the pads it covers: the arms run past the first and last pad.
+    side: +1 when the pads are to the right; reach: how far the arms go from the spine towards the edge"""
+    s = x + side*0.85; e = s + side*reach
+    line = LineString([(e, y0), (s, y0), (s, y1), (e, y1)]).buffer(0.08, cap_style=2, join_style=2)
+    return line.union(word(t, x - side*0.1, (y0 + y1)/2, cap, 'black', rot=-90*side, track=0.08))
 def frame(x0, y0, x1, y1, t, cap):
     """a name printed inside a rounded outline"""
     p = pill(x0, y0, x1, y1); return p.difference(p.buffer(-0.2)).union(word(t, (x0 + x1)/2, (y0 + y1)/2, cap, 'black', track=0.06, fit=x1 - x0 - 1.0))
@@ -58,11 +59,11 @@ def back_mini(W):
     cx = W/2; G = [heidi(13.2, cx - 0.8, -18.55)]
     G.append(word("HEIDI'S POWER GADGET", cx, -9.8, 1.25, BUNGEE, fit=17.6))
     # seen from below: J3 (GND, SWIO) is on the left, J2 (VOUT, GND) on the right
-    px = lambda k: -(13.34 + 2.54*k); h = 0.95
-    G.append(bracket(2.9, px(4) - h, px(0) + h, 'GND', 1.0, -1))
+    px = lambda k: -(13.34 + 2.54*k); h, arm = 1.08, 1.45   # h clears the pads by 0.15 and leaves 0.22 between VOUT and GND
+    G.append(bracket(2.9, px(4) - h, px(0) + h, 'GND', 1.0, -1, arm))
     G.append(frame(2.0, px(5) - 0.8, 5.35, px(5) + 0.8, 'SWIO', 0.85))
-    G.append(bracket(W - 2.9, px(2) - h, px(0) + h, 'VOUT', 1.0, 1))
-    G.append(bracket(W - 2.9, px(5) - h, px(3) + h, 'GND', 1.0, 1))
+    G.append(bracket(W - 2.9, px(2) - h, px(0) + h, 'VOUT', 1.0, 1, arm))
+    G.append(bracket(W - 2.9, px(5) - h, px(3) + h, 'GND', 1.0, 1, arm))
     G.append(word('MINI', 1.3, -29.45, 2.3, BUNGEE, align='l', fit=8.2))
     for y, t in ((-28.75, 'USB-C in, up to 2A'), (-30.2, '3.3 / 5 / 9 / 12V')): G.append(word(t, W - 1.3, y, 0.9, 'black', align='r', fit=9.0))
     G.append(word('kieran klukas  /  dunkirk.sh', cx, -31.75, 0.95, 'black', fit=17.6))
