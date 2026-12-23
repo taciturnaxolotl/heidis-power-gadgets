@@ -1,1 +1,128 @@
-{"meta":{"filename":"midi.kicad_pro","version":3}}
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.1,
+        "min_track_width": 0.1,
+        "min_via_diameter": 0.5,
+        "min_via_annular_width": 0.1,
+        "min_through_hole_diameter": 0.3,
+        "min_hole_clearance": 0.2,
+        "min_hole_to_hole": 0.25,
+        "min_copper_edge_clearance": 0.2,
+        "min_silk_clearance": 0.0,
+        "min_text_height": 0.7,
+        "min_text_thickness": 0.1,
+        "min_resolved_spokes": 1,
+        "solder_mask_to_copper_clearance": 0.0,
+        "max_error": 0.005,
+        "min_groove_width": 0.0,
+        "min_connection": 0.0,
+        "use_height_for_length_calcs": true,
+        "min_microvia_diameter": 0.2,
+        "min_microvia_drill": 0.1
+      },
+      "rule_severities": {
+        "footprint_symbol_field_mismatch": "ignore"
+      },
+      "track_widths": [
+        0.0,
+        0.13,
+        0.2,
+        0.3,
+        0.5
+      ],
+      "via_dimensions": [
+        {
+          "diameter": 0.0,
+          "drill": 0.0
+        },
+        {
+          "diameter": 0.5,
+          "drill": 0.3
+        }
+      ]
+    }
+  },
+  "meta": {
+    "filename": "midi.kicad_pro",
+    "version": 3
+  },
+  "net_settings": {
+    "classes": [
+      {
+        "name": "Default",
+        "clearance": 0.1,
+        "track_width": 0.13,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.13,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647
+      },
+      {
+        "name": "Power",
+        "clearance": 0.1,
+        "track_width": 0.4,
+        "via_diameter": 0.5,
+        "via_drill": 0.3,
+        "diff_pair_gap": 0.15,
+        "diff_pair_width": 0.13,
+        "diff_pair_via_gap": 0.25,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "wire_width": 6,
+        "bus_width": 12,
+        "line_style": 0,
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0
+      }
+    ],
+    "meta": {
+      "version": 4
+    },
+    "netclass_patterns": [
+      {
+        "netclass": "Power",
+        "pattern": "VBUS"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/RAW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "3V3"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Rails/5V_BUCK"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/Rails/3V3_BUCK"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "Net-(U5-SW)"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "Net-(U6-SW)"
+      }
+    ]
+  }
+}

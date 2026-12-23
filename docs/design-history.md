@@ -91,6 +91,7 @@ Grouped by root cause, because the pattern is more useful than the list.
 | IEC 61000-4-5 surge is the threat | It applies to mains and long-line ports. A bus-powered module is a **61000-4-2 ESD** problem. |
 | Two-sided assembly is acceptable | A castellated module reflows flat onto the host — bottom-side parts would collide. |
 | ~20 castellations per edge at 1.27mm, plus anchors beside the connector | Breaks JLCPCB's 3mm hole-to-corner rule. Now six per edge at 2.54mm, with spare GND pads as anchors. |
+| The Mini fits 15 × 26mm on one side | Its parts need about 590mm² against 390mm². It is 20.3 × 34.3mm as laid out. |
 | Legacy 5V/1.5A supports 2A of 3V3 | ≈1.90A at the −5% corner. |
 | Every rail can demand a ≥2.25A contract | 20W chargers top out at 2.22A at 9V and 1.67A at 12V. Smaller contracts now turn on at a lower rating. |
 | A 2.0A contract supports a 2.0A load | Housekeeping draws in parallel; requires **≥2.25A**. |

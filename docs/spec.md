@@ -10,8 +10,8 @@
 
 | Tier | Status | Context | Form | Anchor silicon | Output |
 |---|---|---|---|---|---|
-| **Mini** | **Schematic drafted** — see §6 | Soldered into a project, permanent | Castellated, ~15×26mm, 4-layer, single-sided | HUSB238 + CH32V003 | 3V3 / 5V / 9V / 12V @ 2A |
-| **Midi** | **Schematic drafted** — see §4.6 | Prototyping / hackathon handout | Breadboard-straddle | HUSB238 + CH32V003 | 3V3 + 5V + switched raw |
+| **Mini** | **Laid out, not built** — see §6 | Soldered into a project, permanent | Castellated, 20.3×34.3mm, 4-layer, single-sided | HUSB238 + CH32V003 | 3V3 / 5V / 9V / 12V @ 2A |
+| **Midi** | **Laid out, not built** — see §4.6 | Prototyping / hackathon handout | Breadboard-straddle, 53×30mm | HUSB238 + CH32V003 | 3V3 + 5V + switched raw |
 | **Maxi** | **Architecture concept** | Personal bench instrument | Metal case | Full analog stack | Adjustable CV/CC |
 
 **Reuse:** one PD front-end *block pattern* across all three — same I²C interface, same strap-or-host population choice. HUSB238 (Mini/Midi) and HUSB238A (Maxi candidate) share a vendor and register model. A pattern, not one literal sheet, until each tier's part and population are fixed.
@@ -233,7 +233,7 @@ All ADC nodes: 100nF at the pin. Verify source impedance against the ADC samplin
 
 **VBUS — charge sharing.** An 8kV contact strike carries 1.2µC (150pF × 8kV). Into the 1µF connector capacitor that is about 1.2V, or 4V if DC bias has cut it to 0.3µF. From a 20V fault rail that peaks near 24V, inside the eFuse's +28V, and a negative strike stays near −4V against −15V. The diode takes the fast edge. This assumes the capacitor sits at the connector, ahead of every branch. ⚠ Confirm on the bench (§6 group D).
 
-**SWIO guard.** SWIO is not 5V tolerant and sits next to VOUT, so one solder bridge would kill the MCU. A BSS138 sits in series: gate at 3V3, source to the MCU, drain to the pad, 2.2k pull-up on the MCU side. The FET turns off when the pad rises above about 2V, so the MCU never sees more than 3V3. ⚠ gate 29: confirm that a WCH-LinkE programs through it.
+**SWIO guard.** SWIO is not 5V tolerant and sits next to VOUT, so one solder bridge would kill the MCU. A BSS138W sits in series: gate at 3V3, source to the MCU, drain to the pad, 2.2k pull-up on the MCU side. The FET turns off when the pad rises above about 2V, so the MCU never sees more than 3V3. ⚠ gate 29: confirm that a WCH-LinkE programs through it.
 
 **Firmware cannot brick the board.** Firmware never remaps PD1 (SWIO) or disables debug, and every enable has a pull-down. If a bad build does lock the programmer out, WCH-LinkUtility's *Clear All Code Flash by Power Off* erases the chip while the programmer controls its power.
 
@@ -319,12 +319,14 @@ At 12V in: **96mW**, ~24°C rise even at a pessimistic 250°C/W. 13× margin aga
 
 ### 1.11 Layout
 
-- **~15 × 26mm, four-layer, TOP SIDE ONLY.** A castellated module reflows flat onto the host; bottom-side parts would collide. The bottom layer is uninterrupted ground and thermal copper.
-- 0201 passives; ~87 placements.
-- **Castellations: six per 26mm edge at 2.54mm pitch, 1.0mm holes.** Power edge: 3 × VOUT, 3 × GND. Programming edge: SWIO, then 5 × GND.
+- **20.3 × 34.3mm, four-layer, TOP SIDE ONLY.** The original 15 × 26mm target has 390mm² and the parts need about 590mm² with their courtyards, so they cannot fit on one side of it. A castellated module reflows flat onto the host; bottom-side parts would collide. The bottom layer is uninterrupted ground and thermal copper.
+- 0201 passives; 101 parts. Layers: top parts and signals, ground, signals and power, ground.
+- JLCPCB standard rules: 0.1mm clearance, 0.13mm tracks, 0.3mm via holes in 0.5mm pads.
+- Calculated copper loss at 2.8A is about 0.14W from the connector to VOUT, assuming 1oz outer and 0.5oz inner copper.
+- **Castellations: six per long edge at 2.54mm pitch, 1.0mm holes.** Power edge: 3 × VOUT, 3 × GND. Programming edge: SWIO, then 5 × GND.
 - The earlier 20 positions at 1.27mm cannot be made at JLCPCB, which wants 0.6mm between holes and 3mm (preferably 5mm) from a hole to the board corner. 2.54mm is also easier to solder by hand.
-- Connector at one short end. USB-C insertion force lands on the module's own joints, so the five GND pads on the programming edge double as anchors. The corner rule leaves no room for anchors beside the connector on a 15mm edge.
-- The TPD2S300's pads sit 0.17mm apart, so the board's copper clearance rule must be 0.15mm or less.
+- Connector at one short end. USB-C insertion force lands on the module's own joints, so the five GND pads on the programming edge double as anchors. There are no anchors beside the connector.
+- The TPD2S300's pads sit 0.17mm apart, so the board's copper clearance rule must be 0.15mm or less. Its unused FLT output is tied to GND, which gives the enclosed GND ball a way out.
 - Keep the buck hot loop tight and away from the ADC dividers.
 - Group config and power castellations on **different edges**.
 - **Programming: SWIO + GND on top-side test pads** — castellations get buried by host routing. Program with USB-C attached so the module self-powers; the programmer supplies SWIO and GND only.
@@ -568,9 +570,11 @@ These are design targets from datasheet ratings. None has been tested.
 
 ### 4.5 Connections
 
-- **Left pins: 5V and GND. Right pins: 3V3 and GND.**
+- **Board: 53 × 30mm, four-layer, parts on top.** The breadboard pins point down from the underside.
+- **Left pins: 5V and GND. Right pins: 3V3 and GND.** Each side is a 2×2 block, so the board stands on eight pins and does not rock.
+- **Rail spacing:** 47.5mm between the outermost rails and 42.4mm between the innermost. This follows published measurements of common breadboards, which vary by about 0.5mm a side. ⚠ Try it on real breadboards with a 1:1 paper print before ordering.
 - **RAW on its own 3-pin header, GND / RAW / GND**, away from the breadboard pins and safe to plug in backwards.
-- **Layout must make back to front hard:** the USB-C end overhangs the end of the breadboard, `+` and `−` are printed beside every pin in the breadboard's red and blue order, and an arrow shows which way the board faces. Two-pin rails on a standard breadboard cannot be keyed electrically.
+- **Layout must make back to front hard:** the USB-C end overhangs the end of the breadboard, `+` and `−` are printed above the pins, and the underside says which end hangs off. From the USB end at the top, both sides run `+` then `−`, so the breadboard must be turned to match. The pins cannot be keyed electrically.
 - Test points on every rail, VBUS and GND. SWIO and GND on pads.
 
 ### 4.6 Open
@@ -579,7 +583,7 @@ These are design targets from datasheet ratings. None has been tested.
 |---|---|
 | Price | about $4.55 of parts at 1,000 boards (below), down from $5.20. PCB and assembly still to be priced |
 | CC protector | LCSC had only 191 TPD2S300; a 1,000-board run needs another source |
-| Board outline | rail spacing, overhang, back-to-front trial with real people |
+| Board fit | paper-print check of the rail spacing, overhang, back-to-front trial with real people |
 | Thermal | both bucks at 1A from 12V; eFuse in a sustained short |
 | Firmware | RAW and voltage choice only |
 
@@ -653,7 +657,7 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | # | Gate | Status |
 |---|---|---|
 | 11 | Capacitors | ✅ specified, DC-bias derated |
-| 14 | Area envelope | ✅ ~15×26mm, 4-layer, top-only |
+| 14 | Area envelope | ✅ 20.3×34.3mm, 4-layer, top-only |
 | 1b | Continuous path qualification | 🟡 eFuse fitted, so 2.8A instead of 3.4A; still needs measuring on final copper |
 | **15** | **Disabled-buck leakage** | 🔴 **OPEN** — no guaranteed off-state leakage maximum; a Zener does not bound it either |
 | **13b** | **Discharge FET + clamp selection** | 🔴 **OPEN** — exact parts from pulse and SOA curves at 0.26J |
@@ -707,10 +711,10 @@ All acceptance TBDs measured and published · all group D tests passed · HUSB23
 | CC protector | TPD2S300YFFR | C2650411 | DSBGA-9 |
 | VBUS ESD | ESDA25P35-1U1M | TBD | 1610 |
 | D+/D− ESD ×2 | ESD5B5.0ST1G | TBD | SOD-523 |
-| SWIO guard | BSS138 + 2.2k | TBD | SOT-23 |
+| SWIO guard | BSS138W + 2.2k | TBD | SOT-323 |
 | Schottky ×2 | GND→OUT clamp | TBD | SOD-323 |
 | Discharge FET + 150Ω 1W | SOA-selected | TBD | SOT-23 + 2010 |
-| Interlock / inhibit FETs | BSS138 ×2, plus BAT54C for the inhibit OR | TBD | SOT-23 |
+| Interlock / inhibit FETs | BSS138W ×2, plus BAT54CW for the inhibit OR | TBD | SOT-323 |
 | Inductor | 6.8µH, FXL0530-6R8-M (3.5A rated, 4A saturation) | C177249 | 5.4×5.2mm |
 | LEDs | 4× amber, 1× red, matched Vf ≥1.8V | TBD | 0402 |
 
