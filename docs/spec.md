@@ -41,7 +41,7 @@
 
 ### 1.2 PD sink — HUSB238
 
-**Part: `HUSB238_004DD`** (SOP′ **no**, RDO mismatch → **Request 5V**). Fallback `002DD` (C7471904, in stock) is mismatch → *Next PDO*, which requires firmware to verify the contract after every request. **Never `001DD`/`003xx`** — SOP′ makes the module emulate an e-marker and invite >3A through an unrated cable.
+**Part: `HUSB238_002DD`** (C7471904, SOP′ **no**, RDO mismatch → *Next PDO*), the same part as the Midi and the one LCSC stocks. Firmware must verify the contract after every request, which §2.1 already does. `004DD` (mismatch → 5V) also works, but a search of LCSC on 2026-12-23 did not find it. **Never `001DD`/`003xx`** — SOP′ makes the module emulate an e-marker and invite >3A through an unrated cable.
 
 | Pin | Connection |
 |---|---|
@@ -95,7 +95,7 @@ USB-C ─┬─ ESD (§1.6) ─┬─ HUSB238 VIN
        │              ├─ TPS70933 housekeeping ── 3V3 (MCU, LEDs)
        │              └─ VBUS_SENSE divider
        └─ 1µF ── [eFuse #1: input, OVLO 13.5V] ── protected bus ─┬─ 22µF
-                                                                   ├─ AP63203 buck ─ [eFuse #3] ─┐
+                                                                   ├─ TPS54302 buck ─ [eFuse #3] ┐
                                                                    └─ [eFuse #2: raw] ────────────┴─ VOUT
 ```
 
@@ -162,11 +162,12 @@ The slow corner uses the minimum dVdt current (0.81µA against 2.21µA typical).
 
 **Brownout:** a PD hard reset removes VBUS for up to about a second, which no practical capacitor bridges. The module therefore accepts a reset. The MCU's brown-out reset stays enabled, all enables fall to their pull-downs, and firmware holds the output **off for 1s after every power-on reset**. A source that collapses on overload then cycles slowly instead of hammering the load. The retry counter is lost in this case, and that is accepted.
 
-#### 3V3 buck — AP63203
-3.8–32V in, 2A, fixed 3.3V, TSOT-23-6, θJA 89°C/W. **L = 3.9µH, I_SAT ≈5A provisional** (from the 3.9A valley-limit maximum plus minimum-on-time rise), **C_OUT = 2×22µF**, C_IN = 10µF. EN floats enabled → **pull-down required**.
+#### 3V3 buck — TPS54302
+4.5–28V in (30V absolute maximum), 3A, 400kHz, SOT-23-6, θJA 119°C/W on a standard board and 57°C/W on TI's. **L = 6.8µH**, **C_OUT = 2×22µF**, C_IN = 10µF. Feedback **100k / 22.1k 1%** with **47pF** across the top: 3.29V typical, about 3.15–3.44V over reference and resistor tolerance. These are TI's own table values. EN floats enabled → **pull-down required**.
 
-- Hardware current bounds are cycle-by-cycle only: peak 2.5–3.1A, valley 2.5–3.9A. **Not a 2A limit.**
-- **10k bleed + clamp on the output.** The disabled 3V3 switch leaks into a floating buck output node whose FB pin is rated 6V. ⚠ gate 15.
+- The buck's own limits are 4–6A peak. **eFuse #3 limits the output first**, at about 2.5A.
+- Inductor peak at that limit is about 3.2A from 12V, inside the FXL0530-6R8's 4A saturation rating. A fault on the buck side of the eFuse can exceed it until the buck hiccups.
+- **10k bleed on the output.** The disabled 3V3 switch can leak into the floating buck output. The feedback pin now sits behind the 100k, so that leakage no longer reaches it directly. ⚠ gate 15.
 
 #### Interlock
 `EN_3V3SW` → gate of a small N-FET → drain on the `EN_RAW` node → source to GND. MCU drives `EN_RAW` through **10k series** so the FET always wins.
@@ -198,7 +199,7 @@ Output-off must not depend on firmware starting, so every enable has its safe st
 | Node | Requirement |
 |---|---|
 | `EN_RAW`, `EN_BUCK`, `EN_3V3SW`, `DISCHARGE` | pull-downs |
-| AP63203 EN | floats **enabled** → pull-down 10k–47k mandatory |
+| TPS54302 EN | floats **enabled** → pull-down 10k–47k mandatory |
 
 With no firmware: VBUS sits at the VSET rail (5V), both output switches open, discharge off, load sees nothing.
 
@@ -355,7 +356,7 @@ RAW BRANCH (5 / 9 / 12V)
   → qualify the active contract against the 3V3 budget
   → if insufficient, request a suitable PDO over I²C and re-verify
   → if still insufficient → refuse, red LED
-  → enable AP63203
+  → enable the 3V3 buck
   → verify BUCK_SENSE
   → enable 3V3 switch
   → confirm VOUT_SENSE ≈3.3V
@@ -503,8 +504,8 @@ Two **page-aligned** 64-byte pages, four 16-byte records each, copy-forward.
 
 | Rail | Source | Limit | Default |
 |---|---|---|---|
-| 5V | AP63205 buck | 1A typical (0.85 – 1.15A) | its slide switch |
-| 3V3 | AP63203 buck | 1A typical (0.85 – 1.15A) | its slide switch |
+| 5V | TPS54302 buck | 1A typical (0.85 – 1.15A) | its slide switch |
+| 3V3 | TPS54302 buck | 1A typical (0.85 – 1.15A) | its slide switch |
 | RAW | the charger, 9V or 12V | 1A typical (0.85 – 1.15A) | **always off at power-up** |
 
 - **Each rail has its own `TPS259470A` eFuse.** A short or overload on one leaves the others running, as long as the charger keeps up.
@@ -534,16 +535,17 @@ RAW needs two buttons for a voltage change, so one bump cannot put 12V on a 9V p
 
 ```
 USB-C ─ TPD2S300 (CC) ─ HUSB238
-  VBUS ─┬─ AP63205 ─ [eFuse 1A, OVLO 5.9V] ── 5V
-        ├─ AP63203 ─ [eFuse 1A, OVLO 4.0V] ── 3V3
+  VBUS ─┬─ TPS54302 ─ [eFuse 1A, OVLO 5.9V] ── 5V
+        ├─ TPS54302 ─ [eFuse 1A, OVLO 4.0V] ── 3V3
         ├─ [eFuse 1A, OVLO 13.5V, EN from MCU] ── RAW
         └─ HT7533-1 ── 3V3_HK (MCU, CC protector, switches, fault LEDs)
 ```
 
 - **With no firmware:** VSET 6.04k asks for 9V, and `HUSB238_002DD` falls back to the next lower voltage. RAW stays off through its pull-down.
 - ISET 4.53k asks for 1.5A. Firmware reads the charger's offers over I²C.
-- Everything on VBUS is rated for a sustained 20V: AP6320x 32V, HT7533-1 30V, HUSB238 30V absolute maximum, eFuse 23V.
+- Everything on VBUS is rated for a sustained 20V: TPS54302 28V, HT7533-1 30V, HUSB238 30V absolute maximum, eFuse 23V.
 - **eFuse values:** `R_ILM` 3.32k, dVdt 3.3nF (0.61V/ms), ITIMER open. OVLO dividers are 39k/10k (5V), 23.2k/10k (3V3) and 100k/9.76k (RAW), so a failed buck cannot put 9V on the 5V rail.
+- **Buck values:** 5V uses 100k / 13.3k 1%, 75pF and 10µH (5.08V typical). 3V3 uses 100k / 22.1k 1%, 47pF and 6.8µH.
 - Input capacitance is about 10.6µF nominal. ⚠ Check the inrush at attach against USB's 10µF.
 
 ### 4.4 What it survives
@@ -573,8 +575,8 @@ These are design targets from datasheet ratings. None has been tested.
 
 | Item | Needed |
 |---|---|
-| Price | about $5.20 of parts at 1,000 boards (below), accepted. PCB and assembly still to be priced |
-| 3V3 buck | LCSC showed AP63203 out of stock on 2026-12-22, and it costs $0.87. A cheaper part must still survive 20V in |
+| Price | about $4.55 of parts at 1,000 boards (below), down from $5.20. PCB and assembly still to be priced |
+| CC protector | LCSC had only 191 TPD2S300; a 1,000-board run needs another source |
 | Board outline | rail spacing, overhang, back-to-front trial with real people |
 | Thermal | both bucks at 1A from 12V; eFuse in a sustained short |
 | Firmware | RAW and voltage choice only |
@@ -582,13 +584,13 @@ These are design targets from datasheet ratings. None has been tested.
 | Parts, LCSC list price near 1,000 (Nov–Dec 2026) | |
 |---|---|
 | 3× TPS259470A | $2.53 |
-| AP63203 + AP63205 | $1.12 |
+| 2× TPS54302 (500+ price) | $0.32 |
 | HUSB238 | $0.29 |
 | TPD2S300 | $0.28 |
 | CH32V003 (500+ price) | $0.17 |
-| 2 inductors, USB-C, LDO, 2 slide switches | $0.33 |
+| 2 inductors, USB-C, LDO, 2 slide switches | $0.46 |
 | Passives, LEDs, diodes, buttons, headers (**estimate**) | $0.50 |
-| **Total** | **about $5.20** |
+| **Total** | **about $4.55** |
 
 The first draft's output stage (2× SY6280, TPS259631, P-FET) costs about $0.60 instead of $2.53. Its 5V and 3V3 outputs die above 6V.
 
@@ -655,8 +657,9 @@ Status is derived only from this table. An open gate in group C, D or E does not
 | **13b** | **Discharge FET + clamp selection** | 🔴 **OPEN** — exact parts from pulse and SOA curves at 0.26J |
 | **28** | **TPS259470A land pattern** | 🔴 **OPEN** — KiCad has no RPW0010A footprint; draw it from TI's package drawing |
 | **29** | **SWIO guard** | 🟡 confirm programming and debugging through the FET |
-| **30** | **3V3 buck supply** | 🟡 LCSC showed AP63203 out of stock on 2026-12-22; check stock or qualify AP63200 |
-| **5b** | **Inductor I_SAT** | 🟡 ≈5A provisional; needs guaranteed minimum-on-time data |
+| 30 | 3V3 buck supply | ✅ TPS54302: about 32,000 at LCSC on 2026-12-22 |
+| **31** | **CC protector supply** | 🟡 LCSC had only 191 TPD2S300 in its latest listing. Fine for prototypes; a 1,000-board run needs another source |
+| **5b** | **Inductor saturation** | 🟡 4A against about 3.2A peak; check during a hard short |
 
 ### C. Firmware-release blockers
 | # | Gate | Status |
@@ -692,10 +695,10 @@ All acceptance TBDs measured and published · all group D tests passed · HUSB23
 
 | Role | Part | LCSC | Package |
 |---|---|---|---|
-| PD sink | HUSB238 `004DD` (`002DD` fallback) | C7471904 (002DD) | DFN-10 3x3 |
+| PD sink | HUSB238 `002DD` (`004DD` also works) | C7471904 | DFN-10 3x3 |
 | MCU | CH32V003F4P6 | C5187096 | TSSOP-20 |
 | Housekeeping LDO | TPS70933DBVR | C89347 | SOT-23-5 |
-| 3V3 buck | AP63203WU-7 | C780769 | TSOT-23-6 |
+| 3V3 buck | TPS54302DDCR | C311983 | SOT-23-6 |
 | Switches ×3 | TPS259470ARPWR | C3662799 | VQFN-10-HR 2x2 |
 | USB-C, 5A | TYPE-C-31-M-12 | C165948 | SMD |
 | CC protector | TPD2S300YFFR | C2650411 | DSBGA-9 |
@@ -705,7 +708,7 @@ All acceptance TBDs measured and published · all group D tests passed · HUSB23
 | Schottky ×2 | GND→OUT clamp | TBD | SOD-323 |
 | Discharge FET + 150Ω 1W | SOA-selected | TBD | SOT-23 + 2010 |
 | Interlock / inhibit FETs | BSS138 ×2, plus BAT54C for the inhibit OR | TBD | SOT-23 |
-| Inductor | 3.9µH, ≥2.7A DC, I_SAT ≈5A | TBD | shielded |
+| Inductor | 6.8µH, FXL0530-6R8-M (3.5A rated, 4A saturation) | C177249 | 5.4×5.2mm |
 | LEDs | 4× amber, 1× red, matched Vf ≥1.8V | TBD | 0402 |
 
 **Other tiers:** HUSB238A (C24833806, QFN-16, EPR 48V/5A, PPS) · INA226 (C49851) · TPS55288 / MP28167 buck-boost.

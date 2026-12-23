@@ -20,6 +20,7 @@
 | LM73100 ×3 with a firmware overload trip | **TPS259470A ×3** | Same voltage ratings, but the current limit is in hardware. A hung MCU no longer means no overload protection. Also about half the price. |
 | Midi voltage set by a slide switch | **CH32V003 and two buttons** | HUSB238 reads VSET live, so a bumped switch changes RAW under a connected circuit. |
 | Midi outputs through SY6280 and a P-FET | **One TPS259470A per rail** | SY6280 dies above 6V, and the P-FET let a supply on RAW power the board. |
+| AP63203 / AP63205 fixed bucks | **TPS54302 on both rails of both boards** | AP63203 was out of stock at LCSC and cost $0.87; TPS54302 is about $0.15 and rated 3A. It needs a feedback divider and a larger inductor, and its limit is 28V in instead of 32V. |
 | BAV199 clamp from IMON to 3V3 | **No clamp** | It could not protect a 1.8V pin. The TPS259470A limits its ILM pin internally. |
 
 ## The CH32X035 fork, closed

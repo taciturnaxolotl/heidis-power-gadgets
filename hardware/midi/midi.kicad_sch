@@ -7,7 +7,7 @@
 	(title_block
 		(title "Heidi's Power Gadget: Midi")
 		(date "2026-12-23")
-		(rev "0.2")
+		(rev "0.3")
 		(company "Kieran Klukas")
 		(comment 1 "SPDX-License-Identifier: CERN-OHL-W-2.0")
 	)
@@ -7333,25 +7333,25 @@
 		(at 165.1 25.4)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "89a6b5dd-ed05-50ff-915b-63b15dc4b4b4")
+		(uuid "2f8d0fe9-bcae-5703-8b78-cb34e652b1b4")
 	)
 	(junction
 		(at 140.97 87.63)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "7f44b837-d503-52a7-89a4-c1abf9e77583")
+		(uuid "611b940e-ffc8-5e42-ba0c-cb58f40514d6")
 	)
 	(junction
 		(at 167.64 87.63)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "95622a97-2b78-5db8-b2c2-2e9617462f75")
+		(uuid "14f69e7c-ba57-5504-a24e-76f57dcdaacd")
 	)
 	(junction
 		(at 53.34 168.91)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "f2c2202e-2aff-5495-88d4-91f13b495c8f")
+		(uuid "164918c2-740b-5cac-8458-d0b99967d875")
 	)
 	(sheet_instances
 		(path "/"
