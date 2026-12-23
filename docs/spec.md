@@ -495,7 +495,7 @@ Two **page-aligned** 64-byte pages, four 16-byte records each, copy-forward.
 
 ## 4. MIDI — draft hardware spec
 
-**Job:** a breadboard supply to hand out at a hackathon. It should be hard to use wrong and very hard to kill.
+**Job:** a breadboard supply to hand out at a hackathon. It should be hard to use wrong and very hard to kill. **Toughness comes before price:** the earlier under-$5 target is dropped (2026-12-23).
 
 **Plug it in and 5V and 3V3 work.** That part has no firmware in it. A small MCU handles only the RAW rail and the voltage choice.
 
@@ -573,7 +573,7 @@ These are design targets from datasheet ratings. None has been tested.
 
 | Item | Needed |
 |---|---|
-| Price | about $5.20 of parts at 1,000 boards, before PCB and assembly (below) |
+| Price | about $5.20 of parts at 1,000 boards (below), accepted. PCB and assembly still to be priced |
 | 3V3 buck | LCSC showed AP63203 out of stock on 2026-12-22, and it costs $0.87. A cheaper part must still survive 20V in |
 | Board outline | rail spacing, overhang, back-to-front trial with real people |
 | Thermal | both bucks at 1A from 12V; eFuse in a sustained short |
