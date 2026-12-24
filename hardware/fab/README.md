@@ -3,6 +3,8 @@
 Board revisions: Mini r0.10, Midi r0.9. **These replace the r0.9 and r0.8 files, which were for the earlier, dearer boards**. Quote each board as its own order line.
 These files are for prices. Don't pay until the checks at the end are done.
 
+JLCPCB's price for 10 of each on 2026-12-23, before shipping and US duty: Mini $248.38, Midi $221.38, $469.76 together, with every part in stock.
+
 ## What to upload
 
 | Shop | Board files | Parts list | Placement |
@@ -45,6 +47,6 @@ Layer order, top to bottom: `F_Cu`, `In1_Cu` (ground), `In2_Cu`, `B_Cu`.
 
 ## Before you pay
 
-1. The placement files are corrected for JLCPCB's part library, so they don't match KiCad's rotations. Use them only at JLCPCB. CHECKLINE Ask JLCPCB to confirm the placement before production.
+1. The placement files are corrected for JLCPCB's part library, so they don't match KiCad's rotations. Use them only at JLCPCB. Every part on both boards was checked in its preview on 2026-12-23 (New York time) and sits the right way round. Ask JLCPCB to confirm the placement before production.
 2. Do the paper check of the Midi on a real breadboard.
 3. Have someone experienced look over both layouts.
