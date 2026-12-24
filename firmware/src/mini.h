@@ -18,7 +18,6 @@ typedef enum {
     ST_REBOUND,
     ST_SOURCE,
     ST_NEGOTIATE,
-    ST_DRAIN,        /* emptying the input capacitors after a step down */
     ST_RAW_RAMP,
     ST_BUCK,
     ST_3V3_RAMP,

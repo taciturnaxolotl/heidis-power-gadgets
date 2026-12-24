@@ -9,7 +9,8 @@ static double target_v;          /* where the charger is heading */
 static uint32_t change_at;       /* pending contract change, 0 for none */
 static uint8_t change_to;
 static uint8_t select_reg;
-static double overload_ms;
+static bool above_pgth;         /* the RAW switch's own view of its output */
+#define CLAMP_V 13.8
 
 static const double volts[4] = { 5, 5, 9, 12 };
 
@@ -151,20 +152,11 @@ void hal_out(uint8_t pin, bool on) {
     }
 }
 
-static bool overloaded(void) { return overload_ms > 8; }
-
-static bool backfed(void) {
-    return sim.vout > (sim.midi ? sim.vbus : sim.vbus_sw) + 0.1;
-}
-
 bool hal_in(uint8_t pin) {
     switch (pin) {
     case IN_BTN_A: return sim.btn_a;
     case IN_BTN_B: return sim.btn_b;
-    case IN_PG_INPUT: return sim.vbus > 3 && sim.vbus < 13.5;
-    default:
-        if (sim.midi) return !sim.out[OUT_FLT_HOLD] && !overloaded() && !(sim.out[OUT_RAW] && backfed());
-        return sim.out[OUT_RAW] && !overloaded() && !backfed();
+    default: return sim.out[OUT_RAW] && above_pgth;  /* says nothing about overloads */
     }
 }
 
@@ -224,21 +216,11 @@ static void physics(void) {
     double charger = sim.stuck_v > 0 ? sim.stuck_v : target_v;
     sim.vbus = toward(sim.vbus, charger - sim.droop, 0.005);
 
-    /* The input switch only passes current one way, onto 22uF. */
-    if (sim.vbus < 13.5 && sim.vbus > sim.vbus_sw) sim.vbus_sw = toward(sim.vbus_sw, sim.vbus, 0.02);
-    double bus_v = sim.midi ? sim.vbus : sim.vbus_sw;
+    if (sim.out[OUT_BUCK] && sim.vbus > 4.5) sim.vbuck = toward(sim.vbuck, 3.35, 0.1);
+    else sim.vbuck *= 1 - dt / 0.44;
 
-    /* The regulator uses about 2.5mW with nothing connected. */
-    if (sim.out[OUT_BUCK] && sim.vbus_sw > 4.5) {
-        sim.vbuck = toward(sim.vbuck, 3.35, 0.1);
-        double joules = 0.5 * 22e-6 * sim.vbus_sw * sim.vbus_sw - 2.5e-3 * dt;
-        sim.vbus_sw = fmax(sqrt(fmax(joules, 0) / (0.5 * 22e-6)), fmin(sim.vbus, sim.vbus_sw));
-    } else {
-        sim.vbuck *= 1 - dt / 0.44;
-    }
-
-    /* The eFuses: soft start, one way, 2.5A (Midi 1A). */
-    double source = sim.out[OUT_RAW] ? bus_v : sim.out[OUT_3V3SW] ? sim.vbuck : 0;
+    /* The eFuses: soft start, one way, clamped, 2.5A (Midi 1A). */
+    double source = sim.out[OUT_RAW] ? fmin(sim.vbus, CLAMP_V) : sim.out[OUT_3V3SW] ? sim.vbuck : 0;
     double farads = fmax(sim.cap_uf, 1) * 1e-6;
     double limit = sim.midi ? 1.0 : 2.5;
     double amps_out = sim.vout > 0.3 ? sim.load_a : 0;
@@ -252,17 +234,12 @@ static void physics(void) {
     if (source > 0 && source > sim.vout - 0.01) {
         double want = fmin(sim.vout + 0.061, source);
         amps = (want * grow - sim.vout) * farads / dt + amps_out;
-        bool full = amps >= limit;
         amps = fmax(fmin(amps, limit), 0);
-        overload_ms = full ? overload_ms + 0.1 : 0;
-        if (sim.out[OUT_RAW] && !sim.midi && sim.vbus_sw > sim.vbus)
-            sim.vbus_sw = fmax(sim.vbus, sim.vbus_sw - amps * dt / 22e-6);
-    } else if (!source) {
-        overload_ms = 0;
     }
     sim.vout = fmax((sim.vout + (amps - amps_out) * dt / farads) / grow, 0);
     if (sim.foreign_v > sim.vout || (sim.foreign_v > 0 && source <= sim.foreign_v))
         sim.vout = sim.foreign_v;
+    above_pgth = sim.vout > (above_pgth ? 3.62 : 3.98);
     if (sim.vout > sim.vout_peak) sim.vout_peak = sim.vout;
 }
 
@@ -286,7 +263,7 @@ void sim_reset(reset_t cause) {
 }
 
 void sim_power_on(void) {
-    sim.vbus = sim.vbus_sw = 5 - sim.droop;
+    sim.vbus = 5 - sim.droop;
     sim.vbuck = 0;
     if (!sim.foreign_v) sim.vout = 0;
     /* The Mini's resistor asks for 5V, the Midi's for 9V or the next lower. */
@@ -322,8 +299,8 @@ void sim_press(bool *button, uint32_t ms) {
 void sim_tap(bool *button) { sim_press(button, 80); }
 
 void sim_dump(void) {
-    fprintf(stderr, "  vbus %.2f, behind the switch %.2f, buck %.2f, out %.2f (peak %.2f)\n"
+    fprintf(stderr, "  vbus %.2f, buck %.2f, out %.2f (peak %.2f)\n"
             "  contract %d, outputs %d%d%d%d%d, lights %02x, switched on %d times\n",
-            sim.vbus, sim.vbus_sw, sim.vbuck, sim.vout, sim.vout_peak, sim.contract,
+            sim.vbus, sim.vbuck, sim.vout, sim.vout_peak, sim.contract,
             sim.out[0], sim.out[1], sim.out[2], sim.out[3], sim.out[4], sim.leds, sim.enables);
 }

@@ -83,7 +83,7 @@ class Chip:
         self.image, self.board = image, board
         self.pd = Husb238(contract)
         self.flash = bytearray(b"\xff" * 128)
-        self.vout, self.foreign, self.vdd = 0.0, 0.0, 3.3
+        self.vout, self.foreign, self.vdd = 0.0, 0.0, 3.15  # a poor 3.3V
         self.pressed = set()
         self.reset(por=True)
 
@@ -130,7 +130,7 @@ class Chip:
             return False
         if port == PORT_C and pin in (3, 4) and self.board == "midi" or (port, pin) == (PORT_C, 3):
             assert self.mode(port, pin) == 8 and self.regs[port + 0x0C] >> pin & 1, "no pull-up"
-        if self.board == "mini" and (port, pin) == (PORT_D, 5):
+        if (port, pin) == (PORT_D, 5 if self.board == "mini" else 3):
             return bool(self.driven(PORT_C, 0))
         return True
 
@@ -330,10 +330,10 @@ def midi(image):
     assert not chip.on("raw") and chip.lights() == {"12V"}
     chip.tap("b")
     chip.run(100)
-    assert chip.vout == 12 and chip.driven(PORT_D, 3) is True
+    assert chip.vout == 12 and chip.driven(PORT_D, 2) is False
     chip.pd.contract = 1  # the charger gives up: off, with red held on
     chip.run(150)
-    assert not chip.on("raw") and chip.driven(PORT_D, 3) is False
+    assert not chip.on("raw") and chip.driven(PORT_D, 2) is True
     assert chip.lights() == {"weak"}
 
 

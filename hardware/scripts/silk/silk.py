@@ -16,7 +16,7 @@ from board import Board, render, OX, OY
 from glyphs import text
 
 TAG = '4e1d1000'
-REVS, DATE = {'mini': 'r0.9', 'midi': 'r0.8'}, 'dec 2026'
+REVS, DATE = {'mini': 'r0.10', 'midi': 'r0.9'}, 'dec 2026'
 PAD_CLR, EDGE_CLR, MIN_W, LINE = 0.15, 0.25, 0.13, 0.15
 BUNGEE = 'Bungee-Regular.ttf'
 
@@ -98,7 +98,7 @@ def back_midi(W):
 FRONT = {
     'mini': dict(
         outline=('U1', 'U8', 'L1', 'SW1', 'J1'),
-        pin1=('U1', 'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8'), cathode=('D2', 'D3', 'D4', 'D5', 'D13'),
+        pin1=('U1', 'U2', 'U3', 'U5', 'U6', 'U7', 'U8'), cathode=('D2', 'D3', 'D4', 'D5', 'D13'),
         labels=[('3V3', 2.0, -31.45, .85), ('5V', 4.55, -31.45, .85), ('9V', 7.1, -31.45, .85), ('12V', 9.65, -31.45, .85), ('ERR', 12.2, -31.45, .85),
                 ('VOUT', 1.95, -11.65, .85), ('GND', 1.6, -27.75, .85), ('GND', 18.7, -11.65, .85), ('SWIO', 18.4, -27.75, .85)]),
     'midi': dict(

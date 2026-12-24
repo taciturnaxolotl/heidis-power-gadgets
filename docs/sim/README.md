@@ -2,6 +2,11 @@
 
 Run on 2026-12-23. None of this replaces a bench test.
 
+**These were run on Mini rev 0.8 and Midi rev 0.8.** Later changes and what they affect:
+- The Midi's 5V rail is now 4.95V, not 5.08V, so its voltages below sit about 0.13V lower.
+- The Mini's 3V3 regulator circuit is the same, but both boards have been laid out again and the Mini has one output chip in the path instead of two. The heat results are only a guide.
+- The output chips are now TPS259472A. The short-circuit model used only their shared current limit and ratings, so it still applies.
+
 ## Regulator (`regulator.png`)
 TI's own TPS54302 transient model (SLVMBL9), run in ngspice with `hardware/scripts/sim/regulator.py`. It includes the feedback network, inductor and output capacitors, but not temperature or board parasitics.
 

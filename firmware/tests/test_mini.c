@@ -8,6 +8,7 @@ static bool on(void) { return mini_state() == ST_ON; }
 static bool latched(void) { return mini_state() == ST_LATCHED; }
 static bool unavailable(void) { return mini_state() == ST_UNAVAILABLE; }
 static bool is_foreign(void) { return mini_state() == ST_FOREIGN; }
+static bool is_backing_off(void) { return mini_state() == ST_BACKOFF; }
 
 static void comes_on(uint32_t ms) {
     CHECK(sim_until(on, ms));
@@ -126,7 +127,7 @@ static void held_button_at_power_up_does_nothing(void) {
     CHECK(on());
 }
 
-/* The input switch traps 12V on its capacitors after a step down. */
+/* 12V must be gone from VBUS before a 5V output turns on. */
 static void step_down_never_overshoots(void) {
     static const double caps[] = { 1, 10, 100, 400 };
     for (int i = 0; i < 4; i++) {
@@ -380,6 +381,13 @@ static void charger_stuck_at_20v(void) {
     comes_on(5000);
 }
 
+static void too_much_voltage_cuts_off_fast(void) {
+    running(RAIL_5V);
+    sim.stuck_v = 9;
+    CHECK(sim_until(is_backing_off, 20));
+    CHECK(mini_fault() == FAULT_OVERVOLTAGE && sim.vout_peak < 6.5);
+}
+
 static void pd_chip_goes_quiet(void) {
     running(RAIL_9V);
     sim.i2c_dead = true;
@@ -515,6 +523,7 @@ int main(void) {
     TEST(charger_drops_to_5v_by_itself);
     TEST(charger_sags);
     TEST(charger_stuck_at_20v);
+    TEST(too_much_voltage_cuts_off_fast);
     TEST(pd_chip_goes_quiet);
     TEST(repeated_hangs_latch);
     TEST(saving_survives_a_power_cut_anywhere);

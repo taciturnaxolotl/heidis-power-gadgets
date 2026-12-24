@@ -21,6 +21,9 @@
 | Midi voltage set by a slide switch | **CH32V003 and two buttons** | HUSB238 reads VSET live, so a bumped switch changes RAW under a connected circuit. |
 | Midi outputs through SY6280 and a P-FET | **One TPS259470A per rail** | SY6280 dies above 6V, and the P-FET let a supply on RAW power the board. |
 | AP63203 / AP63205 fixed bucks | **TPS54302 on both rails of both boards** | AP63203 was out of stock at LCSC and cost $0.87; TPS54302 is about $0.15 and rated 3A. It needs a feedback divider and a larger inductor, and its limit is 28V in instead of 32V. |
+| TPS259470A on every output | **TPS259472A** | Cost, 2026-12-23: $0.57 against $0.84, six chips across the two boards. Reverse blocking, current limit and package are the same. The price is that too much input voltage is clamped near 14V instead of cut off, and power-good no longer shows an overload. Kieran chose this knowingly. |
+| Mini input eFuse | **Removed** | Cost, about $0.60 with its parts. It was a second layer: everything on VBUS already survives 20V, and the Midi never had one. It also removes the capacitors that stayed at 12V after a step down, and the R41 bleed they needed. |
+| TPS70933 (Mini) | **HT7533-1**, as on the Midi | $0.03 against $0.19. Looser output, so firmware measures against the MCU's internal reference. |
 | BAV199 clamp from IMON to 3V3 | **No clamp** | It could not protect a 1.8V pin. The TPS259470A limits its ILM pin internally. |
 
 ## The CH32X035 fork, closed

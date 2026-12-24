@@ -10,7 +10,9 @@
 #define FOREIGN_MV 2500        /* the green LED stops draining RAW near 2V */
 #define EMPTY_WAIT_MS 3000     /* for a big capacitor left charged by us */
 #define RAMP_MS 75
-#define FLT_LOW_MS 5
+#define TRIP_MS 5
+#define OVER_MS 2
+#define OVERLOAD_MV 1000       /* RAW this far below VBUS is in current limit */
 #define SAG_MS 100
 #define BACKFEED_MS 100
 #define ABOVE_MV 200
@@ -31,8 +33,8 @@ static struct {
     pd_t pd;
     button_t volts, raw;
     uint16_t vbus, vraw;
-    bool flt_ok;
-    held_t t_flt, t_sag, t_backfeed, t_foreign;
+    bool pg;                   /* only means something while RAW is on */
+    held_t t_trip, t_over, t_sag, t_backfeed, t_foreign;
     uint32_t no_at;
     bool no;
 } m;
@@ -41,12 +43,11 @@ midi_state_t midi_state(void) { return m.state; }
 
 static void go(midi_state_t state, uint32_t now) {
     hal_out(OUT_RAW, state == ST_RAMP || state == ST_ON);
-    /* The eFuse's own fault light goes out with the rail. Hold it on. */
-    hal_out(OUT_FLT_HOLD, state == ST_TRIPPED);
+    hal_out(OUT_LED_ERR, state == ST_TRIPPED);
     m.state = state;
     m.entered = now;
     m.wrong_contract = 0;
-    m.t_flt.running = m.t_sag.running = false;
+    m.t_trip.running = m.t_over.running = m.t_sag.running = false;
     m.t_backfeed.running = m.t_foreign.running = false;
 }
 
@@ -106,8 +107,8 @@ static void on_raw(uint32_t now) {
 }
 
 static void run_on(bool polled, uint32_t now) {
-    /* An output above its source also raises the eFuse's fault. That is another
-     * supply, or a capacitor as the charger sags, and not an overload. */
+    /* An output above its source is another supply, or a capacitor as the
+     * charger sags. */
     bool above = m.vraw > m.vbus + ABOVE_MV;
     bool good = vbus_good(pd_band[m.pick].loaded_min);
     if (held(&m.t_backfeed, good && m.vraw > m.vbus + BACKFEED_MV, now, BACKFEED_MS)) {
@@ -119,7 +120,11 @@ static void run_on(bool polled, uint32_t now) {
         m.wrong_contract = pd_giving(&m.pd, m.pick) ? 0 : m.wrong_contract + 1;
         wrong = m.wrong_contract >= 2;
     }
-    if (held(&m.t_flt, !m.flt_ok && !above, now, FLT_LOW_MS)
+    /* Power-good stays true in current limit, so look for the voltage drop.
+     * The switch only clamps at 13.8V, so too much VBUS is ours to cut off. */
+    bool overload = !m.pg || m.vraw + OVERLOAD_MV < m.vbus;
+    if (held(&m.t_trip, overload && !above, now, TRIP_MS)
+        || held(&m.t_over, m.vbus > pd_band[m.pick].max, now, OVER_MS)
         || held(&m.t_sag, !good, now, SAG_MS)
         || wrong || m.pd.lost)
         go(ST_TRIPPED, now);
@@ -158,7 +163,7 @@ static void run(bool polled, uint32_t now) {
 
     case ST_RAMP:
         if (m.vraw > band->max) go(ST_FOREIGN, now);
-        else if (m.flt_ok && m.vraw + PATH_DROP_MV >= m.vbus) go(ST_ON, now);
+        else if (m.pg && m.vraw + PATH_DROP_MV >= m.vbus) go(ST_ON, now);
         else if (t >= RAMP_MS) go(ST_TRIPPED, now);
         break;
 
@@ -208,7 +213,7 @@ void board_init(reset_t reset) {
 void board_tick(uint32_t now) {
     m.vbus = hal_mv(ADC_VBUS);
     m.vraw = hal_mv(ADC_OUT);
-    m.flt_ok = hal_in(IN_PG_RAW);
+    m.pg = hal_in(IN_PG_RAW);
     bool polled = pd_poll(&m.pd, now);
 
     if (button_poll(&m.volts, hal_in(IN_BTN_A), now) == BTN_PRESS) on_volts(now);
@@ -217,7 +222,7 @@ void board_tick(uint32_t now) {
 
     if (m.state == ST_FOREIGN) {  /* red double-blink, like the Mini */
         uint32_t phase = (now - m.entered) % 1000;
-        hal_out(OUT_FLT_HOLD, phase < 100 || (phase >= 200 && phase < 300));
+        hal_out(OUT_LED_ERR, phase < 100 || (phase >= 200 && phase < 300));
     }
     hal_leds(lights(now));
 }

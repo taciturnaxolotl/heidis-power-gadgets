@@ -46,6 +46,8 @@ The image stops short of the flash that holds the Mini's saved voltage and lock,
 | red | short, overload or another fault |
 | red double-blink | another supply is on the output |
 
+If the charger sends too much voltage, the chip on the output holds it near 14V and the firmware turns it off within a few milliseconds.
+
 After a fault it retries three times, then stays off until you hold the button or unplug it.
 
 ## Using the Midi

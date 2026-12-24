@@ -11,12 +11,12 @@
 #define GO_REQUEST 0x01
 #define GO_GET_SRC_CAP 0x04
 
-/* The charger may be 5% low (legacy 5V: up to 5.5V), our reading 2.5% out, and
+/* The charger may be 5% low (legacy 5V: up to 5.5V), our reading 3.5% out, and
  * the cable may drop 0.75V under load. */
 const pd_band_t pd_band[PD_RAILS] = {
     [PD_5V] = { 4600, 3900, 5650 },
     [PD_9V] = { 8330, 7600, 9700 },
-    [PD_12V] = { 11100, 10400, 12950 },
+    [PD_12V] = { 11100, 10400, 13050 },
 };
 
 static const uint16_t current_ma[16] = {

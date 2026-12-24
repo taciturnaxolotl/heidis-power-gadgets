@@ -17,8 +17,9 @@
 #define TICKS_PER_MS (FUNCONF_SYSTEM_CORE_CLOCK / 1000)
 #define I2C_DELAY_US 3
 
-/* Full scale in mV at the rail, times 1024/1023 so a shift can divide. */
-#define SCALE(top, bottom) (uint32_t)(3300.0 * ((top) + (bottom)) / (bottom) * 1024 / 1023)
+/* The rail voltage in mV that puts the internal reference's voltage on the pin. */
+#define REFERENCE_MV 1200
+#define SCALE(top, bottom) (uint32_t)(REFERENCE_MV * ((top) + (bottom)) / (bottom) + 0.5)
 
 typedef struct { GPIO_TypeDef *port; uint8_t pin; } pin_t;
 
@@ -32,11 +33,10 @@ static const struct { uint8_t channel; uint32_t scale; } adc[] = {
     [ADC_BUCK] = { 2, SCALE(10.0, 5.1) },
 };
 #elif defined(BOARD_MIDI)
-static const pin_t outputs[] = { [OUT_RAW] = { GPIOC, 0 } };
+static const pin_t outputs[] = { [OUT_RAW] = { GPIOC, 0 }, [OUT_LED_ERR] = { GPIOD, 2 } };
 static const struct { uint8_t channel; uint32_t scale; } adc[] = {
     [ADC_VBUS] = { 1, SCALE(33.0, 5.6) }, [ADC_OUT] = { 0, SCALE(33.0, 5.6) },
 };
-#define FLT_RAW 3  /* port D, shared with the eFuse */
 #else
 #error "Define BOARD_MINI or BOARD_MIDI"
 #endif
@@ -122,19 +122,16 @@ static uint32_t adc_sum(uint8_t channel) {
 
 uint16_t hal_mv(uint8_t channel) {
     if (channel >= sizeof adc / sizeof adc[0]) return 0;
-    return (uint16_t)((adc_sum(adc[channel].channel) * adc[channel].scale) >> 13);
+    /* Against the reference, because the 3.3V supply is only good to about 4%. */
+    uint32_t reference = adc_sum(8);
+    if (!reference) return UINT16_MAX;
+    return (uint16_t)(adc_sum(adc[channel].channel) * adc[channel].scale / reference);
 }
 
 /* ---- pins ---- */
 
 void hal_out(uint8_t pin, bool on) {
-#ifdef BOARD_MIDI
-    if (pin == OUT_FLT_HOLD) {
-        pin_write(GPIOD, FLT_RAW, !on);  /* open drain, low is a fault */
-        return;
-    }
-#endif
-    if (pin < sizeof outputs / sizeof outputs[0])
+    if (pin < sizeof outputs / sizeof outputs[0] && outputs[pin].port)
         pin_write(outputs[pin].port, outputs[pin].pin, on);
 }
 
@@ -143,10 +140,9 @@ bool hal_in(uint8_t pin) {
     case IN_BTN_A: return !pin_read(GPIOC, 3);
 #if defined(BOARD_MINI)
     case IN_PG_RAW: return pin_read(GPIOD, 5);
-    case IN_PG_INPUT: return pin_read(GPIOD, 6);
 #else
     case IN_BTN_B: return !pin_read(GPIOC, 4);
-    case IN_PG_RAW: return pin_read(GPIOD, FLT_RAW);
+    case IN_PG_RAW: return pin_read(GPIOD, 3);
 #endif
     default: return false;
     }
@@ -232,7 +228,7 @@ uint16_t hal_flash_read(uint8_t offset) {
 bool hal_flash_ready(void) {
     /* The internal reference is 1.2V, so a high reading means a low supply.
      * 2.9V leaves room above the chip's 2.8V minimum for programming. */
-    return adc_sum(8) <= 8184u * 1200 / 2900;
+    return adc_sum(8) <= 8184u * REFERENCE_MV / 2900;
 }
 
 static void flash_wait(void) {
@@ -282,6 +278,7 @@ void hw_init(void) {
 
     /* Low before they become outputs, so no enable can glitch high. */
     for (unsigned i = 0; i < sizeof outputs / sizeof outputs[0]; i++) {
+        if (!outputs[i].port) continue;
         pin_write(outputs[i].port, outputs[i].pin, false);
         pin_mode(outputs[i].port, outputs[i].pin, MODE_OUT);
     }
@@ -298,14 +295,13 @@ void hw_init(void) {
     pin_mode(GPIOC, 3, MODE_PULL);
 #if defined(BOARD_MINI)
     pin_mode(GPIOC, 4, MODE_ANALOG);
-    pin_mode(GPIOD, 2, MODE_ANALOG);
+    pin_mode(GPIOD, 2, MODE_ANALOG);  /* not connected, and neither is PD6 */
+    pin_mode(GPIOD, 6, MODE_ANALOG);
     pin_mode(GPIOD, 5, MODE_FLOAT);
-    pin_mode(GPIOD, 6, MODE_FLOAT);
 #else
     pin_write(GPIOC, 4, true);
     pin_mode(GPIOC, 4, MODE_PULL);
-    pin_write(GPIOD, FLT_RAW, true);
-    pin_mode(GPIOD, FLT_RAW, MODE_OPEN);
+    pin_mode(GPIOD, 3, MODE_FLOAT);
 #endif
     adc_init();
     leds_init();

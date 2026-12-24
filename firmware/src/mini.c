@@ -19,16 +19,18 @@
 #define RAMP_MS 75
 #define BUCK_MS 50
 #define PG_LOW_MS 5
+#define OVER_MS 2
 #define SAG_MS 100
 #define OUT_3V3_BAD_MS 10
 #define BACKFEED_MS 100        /* long enough for a contract change to show */
-#define DRAIN_MS 800
 #define ABOVE_MV 200
 #define BACKFEED_MV 700        /* output this far above its own source */
-#define PATH_DROP_MV 400       /* 180mV across the switches at 2A, and noise */
-#define OUT_3V3_MIN 3000
-#define OUT_3V3_MAX 3600
-#define OVLO_MV 12950
+#define PATH_DROP_MV 400       /* about 100mV across the switch at 2A, and noise */
+#define OVERLOAD_MV 1000       /* RAW this far below VBUS is in current limit */
+#define OUT_3V3_MIN 2950
+#define OUT_3V3_MAX 3700
+#define BUS_LOW_MV 3500
+#define OVLO_MV 13200          /* the switches only clamp, near 13.8V: we cut off */
 #define OVLO_CLEAR_MS 100
 #define FOREIGN_GONE_MS 1000
 #define STABLE_MS 60000
@@ -54,13 +56,12 @@ static struct {
     pd_rail_t source;          /* what the charger was asked for */
     bool charged;              /* our own output may still be on VOUT */
     uint8_t wrong_contract;
-    uint16_t bus_peak;         /* highest voltage the input capacitors may hold */
 
     pd_t pd;
     button_t button;
     uint16_t vbus, vout, vbuck;
-    bool pg_input, pg_raw;
-    held_t t_pg, t_sag, t_out, t_backfeed, t_input, t_clear;
+    bool pg_raw;
+    held_t t_low, t_over, t_sag, t_out, t_backfeed, t_input, t_clear;
 
     uint32_t flash_at;         /* lock and unlock acknowledgement */
     uint8_t flash;
@@ -73,7 +74,7 @@ static void go(mini_state_t state, uint32_t now) {
     m.state = state;
     m.entered = now;
     m.wrong_contract = 0;
-    m.t_pg.running = m.t_sag.running = m.t_out.running = false;
+    m.t_low.running = m.t_over.running = m.t_sag.running = m.t_out.running = false;
     m.t_backfeed.running = m.t_input.running = m.t_clear.running = false;
 }
 
@@ -207,16 +208,19 @@ static bool in_band(uint16_t mv, uint16_t lo, uint16_t hi) {
 
 /* Trouble on the input side. True if it changed the state. */
 static bool input_trouble(uint32_t now) {
-    if (!held(&m.t_pg, !m.pg_input, now, PG_LOW_MS)) return false;
-    if (m.vbus > OVLO_MV) {
-        /* The hardware has already opened the switch. 5V clears it. */
+    if (held(&m.t_over, m.vbus > OVLO_MV, now, OVER_MS)) {
+        /* The output switches are holding the output near 14V by now, and
+         * getting hot. Asking for 5V may clear it. */
         outputs_off();
         pd_request(PD_5V);
         go(ST_OVLO, now);
-    } else {
-        fault(FAULT_OVERLOAD, now);
+        return true;
     }
-    return true;
+    if (held(&m.t_low, m.vbus < BUS_LOW_MV, now, PG_LOW_MS)) {
+        fault(FAULT_SAG, now);
+        return true;
+    }
+    return false;
 }
 
 static void run_on(bool polled, uint32_t now) {
@@ -226,15 +230,22 @@ static void run_on(bool polled, uint32_t now) {
 
     if (input_trouble(now)) return;
 
-    /* An output above its source also takes power-good away. That is another
-     * supply, or our own capacitor as the charger sags, and not an overload. */
+    /* An output above its source is another supply, or our own capacitor as the
+     * charger sags. */
     bool above = m.vout > own + ABOVE_MV;
     bool backfed = m.vout > own + BACKFEED_MV && (is_3v3 || m.vbus >= band->loaded_min);
     if (held(&m.t_backfeed, backfed, now, BACKFEED_MS)) {
         foreign(now);
         return;
     }
-    if (!is_3v3 && held(&m.t_input, !m.pg_raw && !above, now, PG_LOW_MS)) {
+    /* A 5V circuit must not wait for the slower checks if 9V turns up. */
+    if (!is_3v3 && m.vbus > band->max) {
+        if (held(&m.t_input, true, now, OVER_MS)) fault(FAULT_OVERVOLTAGE, now);
+        return;
+    }
+    /* Power-good stays true in current limit, so look for the voltage drop. */
+    bool overload = !m.pg_raw || m.vout + OVERLOAD_MV < m.vbus;
+    if (!is_3v3 && held(&m.t_input, overload && !above, now, PG_LOW_MS)) {
         fault(FAULT_OVERLOAD, now);
         return;
     }
@@ -337,7 +348,7 @@ static void run(bool polled, uint32_t now) {
 
     case ST_NEGOTIATE:
         /* The status register decides, not the chip's response code. */
-        if (pd_giving(&m.pd, m.source) && m.pg_input
+        if (pd_giving(&m.pd, m.source)
             && in_band(m.vbus, band->idle_min, band->max)) {
             if (!held(&m.t_input, true, now, 2 * PD_POLL_MS)) break;
             if (m.vout >= EMPTY_MV) {
@@ -348,9 +359,6 @@ static void run(bool polled, uint32_t now) {
                 m.charged = true;
                 hal_out(OUT_BUCK, true);
                 go(ST_BUCK, now);
-            } else if (m.bus_peak > band->max) {
-                hal_out(OUT_BUCK, true);
-                go(ST_DRAIN, now);
             } else {
                 m.charged = true;
                 hal_out(OUT_RAW, true);
@@ -359,20 +367,8 @@ static void run(bool polled, uint32_t now) {
         } else {
             m.t_input.running = false;
             if (m.vbus > OVLO_MV && input_trouble(now)) break;
-            if (t >= NEGOTIATE_MS)
-                fault(m.pg_input ? FAULT_CONTRACT : FAULT_OVERLOAD, now);
+            if (t >= NEGOTIATE_MS) fault(FAULT_CONTRACT, now);
         }
-        break;
-
-    case ST_DRAIN:
-        /* The input switch blocks reverse current, so after a step down from
-         * 12V its 22uF still holds 12V. Run the regulator to use that up, or
-         * it would all arrive on a 5V output. */
-        if (input_trouble(now)) break;
-        if (t < DRAIN_MS) break;
-        hal_out(OUT_BUCK, false);
-        m.bus_peak = m.vbus;
-        go(ST_NEGOTIATE, now);
         break;
 
     case ST_RAW_RAMP:
@@ -419,7 +415,7 @@ static void run(bool polled, uint32_t now) {
         break;
 
     case ST_OVLO: {
-        bool clear = m.pg_input && m.vbus <= pd_band[PD_5V].max;
+        bool clear = in_band(m.vbus, BUS_LOW_MV, pd_band[PD_5V].max);
         if (held(&m.t_clear, clear, now, OVLO_CLEAR_MS)) go(ST_OFF_WAIT, now);
         else if (polled && t % 1024 < PD_POLL_MS) pd_request(PD_5V);
         break;
@@ -488,10 +484,8 @@ void board_init(reset_t reset) {
 
 void board_tick(uint32_t now) {
     m.vbus = hal_mv(ADC_VBUS);
-    if (m.vbus > m.bus_peak) m.bus_peak = m.vbus;
     m.vout = hal_mv(ADC_OUT);
     m.vbuck = hal_mv(ADC_BUCK);
-    m.pg_input = hal_in(IN_PG_INPUT);
     m.pg_raw = hal_in(IN_PG_RAW);
     bool polled = pd_poll(&m.pd, now);
 

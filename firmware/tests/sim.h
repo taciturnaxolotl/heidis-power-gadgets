@@ -33,7 +33,7 @@ typedef struct {
     bool midi;
 
     /* results */
-    double vbus, vbus_sw, vbuck, vout;
+    double vbus, vbuck, vout;
     double vout_peak;
     uint8_t leds;
     bool out[5];

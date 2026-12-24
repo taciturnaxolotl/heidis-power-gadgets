@@ -10,10 +10,11 @@
 enum { ADC_VBUS, ADC_OUT, ADC_BUCK };
 
 /* Outputs. All start low, and every enable also has a pull-down. */
-enum { OUT_RAW, OUT_BUCK, OUT_3V3SW, OUT_DISCHARGE, OUT_FLT_HOLD };
+enum { OUT_RAW, OUT_BUCK, OUT_3V3SW, OUT_DISCHARGE, OUT_LED_ERR };
 
-/* Inputs. Power-good pins read true when all is well. */
-enum { IN_BTN_A, IN_BTN_B, IN_PG_RAW, IN_PG_INPUT };
+/* Inputs. IN_PG_RAW is true while the RAW switch is on and its output is above
+ * about 3.6V. An overload alone does not make it false. */
+enum { IN_BTN_A, IN_BTN_B, IN_PG_RAW };
 
 uint16_t hal_mv(uint8_t channel);
 void hal_out(uint8_t pin, bool on);

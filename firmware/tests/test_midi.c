@@ -98,7 +98,7 @@ static void short_trips_and_stays_off(void) {
     running();
     sim.load_ohm = 0.1;
     sim_run(100);
-    CHECK(tripped() && sim.out[OUT_FLT_HOLD]);  /* red stays lit */
+    CHECK(tripped() && sim.out[OUT_LED_ERR]);  /* red stays lit */
     sim_run(60000);
     CHECK(sim.enables == 1);
     raw();
@@ -107,7 +107,7 @@ static void short_trips_and_stays_off(void) {
     sim.load_ohm = 0;
     raw();
     comes_on(1000);
-    CHECK(!sim.out[OUT_FLT_HOLD]);
+    CHECK(!sim.out[OUT_LED_ERR]);
 }
 
 static void supply_on_raw_blocks_it(void) {
@@ -151,7 +151,7 @@ static void charger_stuck_at_20v(void) {
     running();
     sim.stuck_v = 20;
     sim_run(500);
-    CHECK(tripped());
+    CHECK(tripped() && sim.vout_peak < 14);
     raw();
     sim_run(3000);
     CHECK(sim.enables == 1 && sim.leds == 0);
